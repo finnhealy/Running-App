@@ -1,9 +1,11 @@
 import {Stack} from "expo-router";
 
-const StackLayour = () => {
+const StackLayout = () => {
     return (
         <Stack>
             <Stack.Screen name="(tabs)" />
         </Stack>
     )
 }
+
+export default StackLayout;
