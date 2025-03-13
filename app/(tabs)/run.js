@@ -4,26 +4,22 @@ import React, { useRef, useState, useEffect } from 'react';
 import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
 
+
 const run = () => {
-    const [buttonText, setButtonText] = useState('START');
-    const [distance, setDistance] = useState(0);
     const [tracking, setTracking] = useState(false);
     const [stepCount, setStepCount] = useState(0);
     const [startStepCount, setStartStepCount] = useState(0);
-    const stride_length = 0.762;
     const [startButtonVisible, setStartButtonVisible] = useState(true);
     const [stopButtonVisible, setStopButtonVisible] = useState(false);
     const [distanceCovered, setDistanceCovered] = useState(0);
     const [subscription, setSubscription] = useState(null);
-    const watchID = useRef(null);
     const lastLatitude = useRef(null);
     const lastLongitude = useRef(null);
-    // Variable declarations
     const [time, setTime] = useState(0);
-    // useRef allows for the variables to be updated without re-running the whole program
     const intervalRef = useRef(null);
     const startTimeRef = useRef(null);
-
+    const lastStepCount= useRef(0);
+    const stepCountRef = useRef(0); // Stores latest step count
     const formatTime = (totalSeconds) => {
         // calculates the minutes hours and seconds so they are correct
         // This code was acquired from a Youtube video by BroCode
@@ -49,15 +45,17 @@ const run = () => {
 
 
     useEffect(() => { // this is called a hook
-        console.log("use effect called")
         let subscription;
         if (tracking) {
             // Start watching the Pedometer API
             Pedometer.isAvailableAsync().then((result) => {
                 if (result) {
+                    console.log("steps tracking initiated");
                     subscription = Pedometer.watchStepCount(({ steps }) => {
                         if (tracking) {
+                            console.log("steps updated, " + (steps - startStepCount));
                             setStepCount(steps - startStepCount);  // Update step count
+                            stepCountRef.current = steps - startStepCount
                         }
                     });
                 }
@@ -76,27 +74,18 @@ const run = () => {
 
     const startTracking = async () => {
         setTime(0);
+        setTracking(true);
+        setDistanceCovered(0);
+        setStartStepCount(stepCount);  // Store the initial step count
+        setStepCount(0);
         startTimeRef.current = Date.now();
-        // intervalRef updates the time every second (the 1000 is every 1 second)
         intervalRef.current = setInterval(() => {
-            setTime(Math.floor((Date.now() - startTimeRef.current) / 1000));
+            setTime(Math.floor((Date.now() - startTimeRef.current) / 1000)); // intervalRef updates the time every second (the 1000 is every 1 second)
         }, 1000);
         let permissiongranted =  await requestLocationPermission();
-        if (tracking) {
-            // When stopping, calculate final distance and send data
-            setButtonText('START');  // Change button text to START
-        } else {
-            // When starting, reset step count and distance
-            setStartStepCount(stepCount);  // Store the initial step count
-            setStepCount(0);  // Reset step count
-        }
-        setTracking(!tracking);  // Toggle tracking state
         console.log('Started Tracking');
         setStartButtonVisible(false);
         setStopButtonVisible(true);
-
-        setDistanceCovered(0);
-        // Start watching the position
         if (!permissiongranted) {
             console.log('Permission to access location was denied');
             return;
@@ -106,25 +95,40 @@ const run = () => {
     };
 
     const handleGpsInfo = (position) => {
-        console.log(position.coords)
-        if (position.coords.accuracy < 160){
+        console.log('GPS info called');
+        if (position.coords.accuracy < 70){
             if (lastLongitude.current !== null && lastLatitude.current !== null) {
                 console.log("distance being gathered");
                 let distance = getDistance(lastLatitude.current, lastLongitude.current, position.coords.latitude, position.coords.longitude);
-                setDistanceCovered((prevDistance) => prevDistance + distance);
+                if (( stepCountRef.current - lastStepCount.current) > distance * 0.5){ // if location update says 30m , at least 30 steps must be required
+                    setDistanceCovered((prevDistance) => prevDistance + distance);
+                    lastLongitude.current = position.coords.longitude;
+                    lastLatitude.current = position.coords.latitude;
+                    lastStepCount.current = stepCountRef.current;
+                }else{
+                    console.log("stepcount shows " + stepCount);
+                    console.log("last steps is " + lastStepCount.current);
+                    console.log("distance calculation ignored, steps were " + (stepCountRef.current - lastStepCount.current) + "distance was " + distance);
+                }
+            }else{
+                lastLongitude.current = position.coords.longitude;
+                lastLatitude.current = position.coords.latitude;
+                console.log("distance calculation ignored, last lat and long were null");
             }
-            lastLongitude.current = position.coords.longitude;
-            lastLatitude.current = position.coords.latitude;
+
+        }else{
+            console.log("distance calculation ignored, accuracy was " + position.coords.accuracy);
         }
+
     }
 
 
     const stopTracking = async () => { // this is called when stop button is pressed
         setStopButtonVisible(false);
         setStartButtonVisible(true);
+        setTracking(false);
         subscription.remove()     // stop watching position using geolocation
         setSubscription(null); // reset the value of subscription
-        setDistanceCovered(0); // reset the distance
         lastLongitude.current = null; // reset the coordinates
         lastLatitude.current = null;
         clearInterval(intervalRef.current);
@@ -162,7 +166,7 @@ const run = () => {
     return (
 
         <View style={styles.container}>
-            <SafeAreaView >
+            <SafeAreaView style={styles.safeArea}>
                 <View style={styles.header}>
                     <Text style={styles.text}>Fitness App</Text>
                 </View>
@@ -182,7 +186,7 @@ const run = () => {
                 </View>
 
                 <View style={styles.runInfo}>
-                    <Text style={styles.text}>Distance is {distanceCovered?.toString()}m</Text>
+                    <Text style={styles.text}>Distance is {Math.round(distanceCovered)?.toString()}m</Text>
                     <Text style={styles.text} >Steps Taken: {stepCount}</Text>
                     <Text style={styles.text}>{formatTime(time)}</Text>
                 </View>
@@ -192,9 +196,14 @@ const run = () => {
         </View>
     );
 }
+
 export default run;
 
 const styles = StyleSheet.create({
+    safeArea:{
+        flex:1,
+    },
+
     container: {
         flex: 1,
         backgroundColor: '#fff',
@@ -203,7 +212,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
     header: {
-        flex: 2,
+        flex: 1,
         backgroundColor: '#fff',
         alignItems: 'center',
         justifyContent: 'center',
@@ -232,18 +241,20 @@ const styles = StyleSheet.create({
         color: "dodgerblue",
         fontSize: 24,
         fontWeight: "bold",
+        alignItems: 'center',
+
     },
     buttonText: {
         color: "white",
+        fontSize: 20,
     },
     startStopButton: {
-        width: 100,
-        height: 30,
+        width: 150,
+        height: 45,
         justifyContent: "center",
         alignItems: "center",
-        borderRadius: 10, // Round button if wanted
+        borderRadius: 15, // Round button if wanted
         backgroundColor: "#0b5edc", // navy-ish
-        marginTop: 20,
     }
 
 
