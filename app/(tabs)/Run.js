@@ -5,21 +5,21 @@ import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
 
 
-const run = () => {
-    const [tracking, setTracking] = useState(false);
-    const [stepCount, setStepCount] = useState(0);
-    const [startStepCount, setStartStepCount] = useState(0);
-    const [startButtonVisible, setStartButtonVisible] = useState(true);
-    const [stopButtonVisible, setStopButtonVisible] = useState(false);
-    const [distanceCovered, setDistanceCovered] = useState(0);
-    const [subscription, setSubscription] = useState(null);
-    const lastLatitude = useRef(null);
-    const lastLongitude = useRef(null);
-    const [time, setTime] = useState(0);
-    const intervalRef = useRef(null);
-    const startTimeRef = useRef(null);
+const Run = () => {
+    // use state reloads the ui when changed, use ref doesn't.
+    const [tracking, setTracking] = useState(false); // keeps track of wether user has initiated tracking. used for distance, time, steps and displaying of appropiate buttons
+    const [stepCount, setStepCount] = useState(0); // used to track user step count
+    const [startStepCount, setStartStepCount] = useState(0); // used to store the number of starting steps when tracking is initiated so we can display the increase
+    const [distanceCovered, setDistanceCovered] = useState(0); // this is updated when we get location pings using distance += ping - lastping
+    const subscription = useRef(null); // used to keep track of gps subscription to start and restart
+    const lastLatitude = useRef(null); // used to keep track of last known latitude to calc distance
+    const lastLongitude = useRef(null);// used to keep track of last known longitude to calc distance
+    const [time, setTime] = useState(0); // time in seconds, used for stopwatch and pace calculatiosn
+    const intervalRef = useRef(null); // used to start and stop the clock
+    const startTimeRef = useRef(null); // time when tracking was started
     const lastStepCount= useRef(0);
     const stepCountRef = useRef(0); // Stores latest step count
+
     const formatTime = (totalSeconds) => {
         // calculates the minutes hours and seconds so they are correct
         // This code was acquired from a Youtube video by BroCode
@@ -32,8 +32,7 @@ const run = () => {
 
 
 
-    const requestLocationPermission = async () => {
-        //const { status } = await Location.requestForegroundPermissionsAsync();
+    const requestLocationPermission = async () => { // this is used to get location permissions from user
         let { status } = await Location.requestForegroundPermissionsAsync();
         console.log(status)
         if (status !== 'granted') {
@@ -44,7 +43,7 @@ const run = () => {
     };
 
 
-    useEffect(() => { // this is called a hook
+    useEffect(() => {  // used to update steps count automatically
         let subscription;
         if (tracking) {
             // Start watching the Pedometer API
@@ -72,37 +71,37 @@ const run = () => {
 
 
 
-    const startTracking = async () => {
+    const startTracking = async () => { // called when the user initiates tracking
         setTime(0);
-        setTracking(true);
+        setStepCount(0); // resetting of values from last run
         setDistanceCovered(0);
+        setTracking(true);
         setStartStepCount(stepCount);  // Store the initial step count
-        setStepCount(0);
-        startTimeRef.current = Date.now();
+
+        startTimeRef.current = Date.now(); // start time tracking
         intervalRef.current = setInterval(() => {
             setTime(Math.floor((Date.now() - startTimeRef.current) / 1000)); // intervalRef updates the time every second (the 1000 is every 1 second)
         }, 1000);
-        let permissiongranted =  await requestLocationPermission();
+
+        let permissiongranted =  await requestLocationPermission(); // get location permission
         console.log('Started Tracking');
-        setStartButtonVisible(false);
-        setStopButtonVisible(true);
         if (!permissiongranted) {
             console.log('Permission to access location was denied');
             return;
         }
         const sub = await Location.watchPositionAsync( {accuracy: Location.Accuracy.BestForNavigation, distanceInterval : 10}, handleGpsInfo);
-        setSubscription(sub)
+        subscription.current = sub // start watching position and call handlegpsinfo when we get updates
     };
 
     const handleGpsInfo = (position) => {
         console.log('GPS info called');
-        if (position.coords.accuracy < 70){
-            if (lastLongitude.current !== null && lastLatitude.current !== null) {
+        if (position.coords.accuracy < 70){ // if accuracy is terrible, throw this reading away
+            if (lastLongitude.current !== null && lastLatitude.current !== null) { // if we have no last coordinates, such as when this is first called, throw it away and set the last coordinates
                 console.log("distance being gathered");
                 let distance = getDistance(lastLatitude.current, lastLongitude.current, position.coords.latitude, position.coords.longitude);
-                if (( stepCountRef.current - lastStepCount.current) > distance * 0.5){ // if location update says 30m , at least 30 steps must be required
-                    setDistanceCovered((prevDistance) => prevDistance + distance);
-                    lastLongitude.current = position.coords.longitude;
+                if (( stepCountRef.current - lastStepCount.current) > distance * 0.5){ // if location update says 30m , at least 15 steps must be required
+                    setDistanceCovered((prevDistance) => prevDistance + distance); // increments the distance covered
+                    lastLongitude.current = position.coords.longitude; // sets the new last long.lat coordinates for the next call
                     lastLatitude.current = position.coords.latitude;
                     lastStepCount.current = stepCountRef.current;
                 }else{
@@ -124,14 +123,12 @@ const run = () => {
 
 
     const stopTracking = async () => { // this is called when stop button is pressed
-        setStopButtonVisible(false);
-        setStartButtonVisible(true);
         setTracking(false);
-        subscription.remove()     // stop watching position using geolocation
-        setSubscription(null); // reset the value of subscription
+        subscription.current.remove()     // stop watching position using geolocation
+        subscription.current = null; // reset the value of subscription
         lastLongitude.current = null; // reset the coordinates
         lastLatitude.current = null;
-        clearInterval(intervalRef.current);
+        clearInterval(intervalRef.current); // stop tracking time
         intervalRef.current = null;
 
     };
@@ -163,6 +160,29 @@ const run = () => {
         return distance * 1000;
     };
 
+    function getKmPace() {
+        // we have time in seconds
+        // we have distance in m
+        let minsPace = 0
+        let secsPace = 0
+        let kmDistance = distanceCovered / 1000; // get distance in km and time in mins
+        let timeInMins = time / 60;
+        if (kmDistance < 0.01){
+            return " : "
+        }
+        let pace = timeInMins / kmDistance ; // pace = time / distance gives u mins per km
+        secsPace = pace % 1 * 60;
+        if(pace > 1){
+            minsPace = pace // 1;
+        } // then convert to mins and seconds
+        if (minsPace > 60){
+            return " : "
+        }
+        return Math.round(minsPace) + " : " + Math.round(secsPace)
+
+        //ignoring if pace is slower than 60 mins per km or distance less 10m
+    }
+
     return (
 
         <View style={styles.container}>
@@ -172,13 +192,13 @@ const run = () => {
                 </View>
 
                 <View style={styles.middle}>
-                    {startButtonVisible && (
+                    {!tracking && ( // if tracking is true, rest of the statemenet isn't evaluated so button won't display
                         <TouchableOpacity id="startbutton" style={styles.startStopButton} onPress={startTracking}>
                             <Text style={styles.buttonText}>Start</Text>
                         </TouchableOpacity>
                     )}
 
-                    {stopButtonVisible && (
+                    {tracking && ( // if tracking is false, rest of the statemenet isn't evaluated so button won't display
                         <TouchableOpacity id="stopbutton" style={styles.startStopButton} onPress={stopTracking}>
                             <Text style={styles.buttonText}>Stop</Text>
                         </TouchableOpacity>
@@ -186,6 +206,7 @@ const run = () => {
                 </View>
 
                 <View style={styles.runInfo}>
+                    <Text style={styles.text}>Avg Pace min/km{"\n"} is { getKmPace()}</Text>
                     <Text style={styles.text}>Distance is {Math.round(distanceCovered)?.toString()}m</Text>
                     <Text style={styles.text} >Steps Taken: {stepCount}</Text>
                     <Text style={styles.text}>{formatTime(time)}</Text>
@@ -197,7 +218,7 @@ const run = () => {
     );
 }
 
-export default run;
+export default Run;
 
 const styles = StyleSheet.create({
     safeArea:{
@@ -220,7 +241,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
     middle : {
-        flex: 2,
+        flex: 4,
         backgroundColor: '#fff',
         alignItems: 'center',
         justifyContent: 'center',
@@ -229,7 +250,7 @@ const styles = StyleSheet.create({
     },
 
     runinfo: {
-        flex: 2,
+        flex: 4,
         backgroundColor: '#frff',
         alignItems: 'center',
         justifyContent: 'center',

@@ -1,9 +1,9 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/Ionicons';
-import HomeScreen from './home';
+import HomeScreen from './Home';
 import TipsScreen from './Tips';
-import RunScreen from './run';
+import RunScreen from './Run';
 import LeaderboardScreen from './Leaderboard';
 import SettingsScreen from './Settings';
 import icons from '../../constants/icons';

@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 
 const StartPage = () => {
-  return <Redirect href="/home" />;
+  return <Redirect href="/Home" />;
 };
 
 export default StartPage;
