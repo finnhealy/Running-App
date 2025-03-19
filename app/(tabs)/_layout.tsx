@@ -7,12 +7,14 @@ import RunScreen from './Run';
 import LeaderboardScreen from './Leaderboard';
 import SettingsScreen from './Settings';
 import icons from '../../constants/icons';
+import {GlobalProvider} from "../GlobalContext";
 
 const Tabs = createBottomTabNavigator();
 
 export default () => {
     return (
-        <Tabs.Navigator>
+        <GlobalProvider>
+            <Tabs.Navigator>
             <Tabs.Screen
                 name="Home"
                 component={HomeScreen}
@@ -59,5 +61,7 @@ export default () => {
                 }}
             />
         </Tabs.Navigator>
+        </GlobalProvider>
+
     );
 };
