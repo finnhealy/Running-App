@@ -1,11 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
 import { Alert, Button, StyleSheet, View, Text, TouchableOpacity, SafeAreaView } from 'react-native';
-import React, { useRef, useState, useEffect } from 'react';
+import React, {useRef, useState, useEffect, useContext} from 'react';
 import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
+import {GlobalContext} from "../GlobalContext";
 
 
 const Run = () => {
+    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications } = useContext(GlobalContext);
     // use state reloads the ui when changed, use ref doesn't.
     const [tracking, setTracking] = useState(false); // keeps track of wether user has initiated tracking. used for distance, time, steps and displaying of appropiate buttons
     const [stepCount, setStepCount] = useState(0); // used to track user step count
@@ -186,6 +188,7 @@ const Run = () => {
     return (
 
         <View style={styles.container}>
+            <Text>{Units}</Text>
             <SafeAreaView style={styles.safeArea}>
                 <View style={styles.header}>
                     <Text style={styles.text}>Fitness App</Text>

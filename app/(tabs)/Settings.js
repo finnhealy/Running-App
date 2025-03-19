@@ -1,11 +1,13 @@
 import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity} from 'react-native'
-import React, {useState} from 'react'
+import React, {useContext, useState} from 'react'
 import ToggleSwitch from 'toggle-switch-react-native'
+import {GlobalContext, GlobalProvider} from "../GlobalContext";
 
 const Settings = () => {
-    const [Units, setUnits] = useState("km");  // Initialize state
-    const [Mode, setMode] = useState("Light");  // Initialize state
-    const [NotificationsEnabled, setNotifications] = useState(true);  // Initialize state
+    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications } = useContext(GlobalContext);
+    //const [Units, setUnits] = useState("km");  // Initialize state
+    //const [Mode, setMode] = useState("Light");  // Initialize state
+    //const [NotificationsEnabled, setNotifications] = useState(true);  // Initialize state
 
 
     return (
