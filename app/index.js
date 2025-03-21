@@ -1,16 +1,52 @@
 import {Redirect, router} from 'expo-router';
-import React, {useContext} from 'react';
+import React, {useContext, useState} from 'react';
 import {TouchableOpacity, Text, StyleSheet, SafeAreaView, TextInput} from 'react-native';
 import {GlobalContext} from "./GlobalContext";
 
-const StartPage = () => {
+/* This page uses the mode variable to keep track of wether the state is login or signup
+The text is changed automatically based on this, and the buttons function is based on the mode also.
+So only one button is used and limited text, with their function and display changing dynamically with the mode.
+ */
 
+const StartPage = () => {
+  const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
   const { username, setUsername, password, setPassword } = useContext(GlobalContext);
+  const [mode, setMode] = useState("Login");
 
   const handleLogin = () => {
-    router.replace('/(tabs)/Home'); // Or '/Home' if not inside (tabs)
+    // do login database operations
+    router.replace('/(tabs)/Home');
   };
 
+  const handleSignup = () => {
+    // do signup database operations
+    router.replace('/(tabs)/Home');
+  }
+
+  const buttonPress = () => {
+    mode === "Login" ? handleLogin() : handleSignup();
+  }
+
+  const modeSwitch = () => {
+    if (mode === "Login"){
+      switchToSignUp();
+    }else{
+      switchToLogin();
+    }
+  }
+
+  const switchToLogin = () => {
+    console.log("switch to login")
+    setMode("Login");
+    setSwitchText("Don't have an account? Sign up");
+  }
+
+  const switchToSignUp = () => {
+    console.log("switch to signup")
+    setMode("Sign up");
+    setSwitchText("Already have an account? Log in");
+
+  }
 
   return (
       <SafeAreaView  style={styles.container}>
@@ -28,7 +64,9 @@ const StartPage = () => {
             onChangeText={setPassword}
             placeholderTextColor="#888"
         />
-        <TouchableOpacity onPress={handleLogin} style={styles.loginButton}><Text style={styles.loginText}>Login</Text></TouchableOpacity>
+        <TouchableOpacity onPress={buttonPress} style={styles.loginButton}><Text style={styles.loginText}>{mode}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={modeSwitch}><Text style={styles.switchText}>{switchText}</Text></TouchableOpacity>
+
       </SafeAreaView>
   );
 };
@@ -46,6 +84,11 @@ const styles = StyleSheet.create({
     color : "white",
     fontSize: 25,
 
+  },
+
+  switchText: {
+    marginTop: 15,
+    color: "#0b5edc",
   },
   container : {
     flex:1,
