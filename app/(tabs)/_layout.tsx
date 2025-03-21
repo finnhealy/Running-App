@@ -13,7 +13,6 @@ const Tabs = createBottomTabNavigator();
 
 export default () => {
     return (
-        <GlobalProvider>
             <Tabs.Navigator>
             <Tabs.Screen
                 name="Home"
@@ -61,7 +60,6 @@ export default () => {
                 }}
             />
         </Tabs.Navigator>
-        </GlobalProvider>
 
     );
 };

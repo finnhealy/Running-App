@@ -1,8 +1,11 @@
 import {Redirect, router} from 'expo-router';
-import React from 'react';
+import React, {useContext} from 'react';
 import {TouchableOpacity, Text, StyleSheet, SafeAreaView, TextInput} from 'react-native';
+import {GlobalContext} from "./GlobalContext";
+
 const StartPage = () => {
-  let username = "unknown user";
+
+  const { username, setUsername, password, setPassword } = useContext(GlobalContext);
 
   const handleLogin = () => {
     router.replace('/(tabs)/Home'); // Or '/Home' if not inside (tabs)
@@ -14,8 +17,16 @@ const StartPage = () => {
         <TextInput
             style={styles.input}
             placeholder="Username"
-            onChangeText={newUsername => username = newUsername}
-            defaultValue={"Click here to enter username"}
+            value={username}
+            onChangeText={setUsername}
+            placeholderTextColor="#888"
+        />
+        <TextInput
+            style={styles.input}
+            placeholder="Password"
+            value={password}
+            onChangeText={setPassword}
+            placeholderTextColor="#888"
         />
         <TouchableOpacity onPress={handleLogin} style={styles.loginButton}><Text style={styles.loginText}>Login</Text></TouchableOpacity>
       </SafeAreaView>
@@ -42,10 +53,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   input: {
-    height:40,
+    height:50,
     padding:5,
-    backgroundColor: "grey",
+    backgroundColor: "lightgrey",
     borderRadius: 15,
+    marginBottom:20,
+    width:225,
+    color:'black',
   }
 })
 export default StartPage;

@@ -1,9 +1,12 @@
-import {Stack} from "expo-router";
-
+import { Stack } from "expo-router";
+import { GlobalProvider } from './GlobalContext'; // adjust path if needed
 
 const StackLayout = () => {
-    return <Stack screenOptions={{ headerShown: false }} />;
+    return (
+        <GlobalProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+        </GlobalProvider>
+    );
 };
-
 
 export default StackLayout;
