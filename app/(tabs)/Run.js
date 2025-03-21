@@ -187,7 +187,7 @@ const Run = () => {
         }
         let timeInMins = time / 60;
         if (distance < 0.01){
-            return " : "
+            return "00:00"
         }
         let pace = timeInMins / distance ; // pace = time / distance gives u mins per km
         secsPace = pace % 1 * 60;
@@ -205,7 +205,6 @@ const Run = () => {
     return (
 
         <View style={styles.container}>
-            <Text>debug: units is {Units}</Text>
             <SafeAreaView style={styles.safeArea}>
                 <View style={styles.header}>
                     <Text style={styles.text}>Fitness App</Text>
@@ -225,11 +224,13 @@ const Run = () => {
                     )}
                 </View>
 
-                <View style={styles.runInfo}>
-                    <Text style={styles.text}>Avg Pace min/{Units}{"\n"} is { getAveragePace()}</Text>
-                    <Text style={styles.text}>Distance is {getDisplayDistance()}</Text>
-                    <Text style={styles.text} >Steps Taken: {stepCount}</Text>
-                    <Text style={styles.text}>{formatTime(time)}</Text>
+                <View style={styles.row}>
+                    <Text style={styles.text}>Min/{Units}{"\n"}{getAveragePace()}{"\n"}</Text>
+                    <Text style={styles.text}>Distance{"\n"}{getDisplayDistance()}</Text>
+                </View>
+                <View style={styles.row}>
+                    <Text style={styles.text} >Steps{"\n"}{stepCount}</Text>
+                    <Text style={styles.text}>Running Time {"\n"}{formatTime(time)}</Text>
                 </View>
 
             </SafeAreaView>
@@ -269,20 +270,24 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
 
-    runinfo: {
-        flex: 4,
+    row: {
         backgroundColor: '#frff',
-        alignItems: 'center',
-        justifyContent: 'center',
         fontSize: 24,
         fontWeight: "bold",
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingHorizontal: 20,
+        marginBottom: 12,
     },
+
 
     text: {
         color: "dodgerblue",
         fontSize: 24,
         fontWeight: "bold",
         alignItems: 'center',
+        width: '48%',
+        textAlign: 'center',
 
     },
     buttonText: {
