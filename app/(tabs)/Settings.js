@@ -78,7 +78,8 @@ const styles = StyleSheet.create({
             alignItems: 'center',
             fontSize: 24,
             fontWeight: "bold",
-            gap : '20'
+            gap : '20',
+            justifyContent: 'center',
         },
         header: {
             flex: 1,
