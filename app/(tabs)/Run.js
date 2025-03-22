@@ -7,7 +7,7 @@ import {GlobalContext} from "../GlobalContext";
 
 
 const Run = () => {
-    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications } = useContext(GlobalContext);
+    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
     // use state reloads the ui when changed, use ref doesn't.
     const [tracking, setTracking] = useState(false); // keeps track of wether user has initiated tracking. used for distance, time, steps and displaying of appropiate buttons
     const [stepCount, setStepCount] = useState(0); // used to track user step count
@@ -148,6 +148,14 @@ const Run = () => {
         };
     }, []);
 
+    function getDisplayDistance(){ // takes in a distance in m and returns a display, either X Miles or X KM
+        if (Units == "miles"){
+            return Math.round(distanceCovered / 1609).toString() + " Miles";
+        }
+        if (Units == "km"){
+            return Math.round(distanceCovered / 1000).toString() + "KM"
+        }
+    }
 
     const getDistance = (lat1, lon1, lat2, lon2) => { // Haversine distance formula from  https://stackoverflow.com/questions/27928/calculate-distance-between-two-latitude-longitude-points-haversine-formula
         const R = 6371; // Radius of the Earth in km
@@ -162,17 +170,26 @@ const Run = () => {
         return distance * 1000;
     };
 
-    function getKmPace() {
+
+
+
+    function getAveragePace() {
         // we have time in seconds
         // we have distance in m
         let minsPace = 0
         let secsPace = 0
-        let kmDistance = distanceCovered / 1000; // get distance in km and time in mins
-        let timeInMins = time / 60;
-        if (kmDistance < 0.01){
-            return " : "
+        let distance = 0
+        if (Units == "miles"){
+            distance = distanceCovered / 1609
         }
-        let pace = timeInMins / kmDistance ; // pace = time / distance gives u mins per km
+        if (Units == "km"){
+            distance = distanceCovered / 1000
+        }
+        let timeInMins = time / 60;
+        if (distance < 0.01){
+            return "00:00"
+        }
+        let pace = timeInMins / distance ; // pace = time / distance gives u mins per km
         secsPace = pace % 1 * 60;
         if(pace > 1){
             minsPace = pace // 1;
@@ -188,7 +205,7 @@ const Run = () => {
     return (
 
         <View style={styles.container}>
-            <Text>{Units}</Text>
+            <Text>{username}'s Running</Text>
             <SafeAreaView style={styles.safeArea}>
                 <View style={styles.header}>
                     <Text style={styles.text}>Fitness App</Text>
@@ -208,11 +225,13 @@ const Run = () => {
                     )}
                 </View>
 
-                <View style={styles.runInfo}>
-                    <Text style={styles.text}>Avg Pace min/km{"\n"} is { getKmPace()}</Text>
-                    <Text style={styles.text}>Distance is {Math.round(distanceCovered)?.toString()}m</Text>
-                    <Text style={styles.text} >Steps Taken: {stepCount}</Text>
-                    <Text style={styles.text}>{formatTime(time)}</Text>
+                <View style={styles.row}>
+                    <Text style={styles.text}>Min/{Units}{"\n"}{getAveragePace()}{"\n"}</Text>
+                    <Text style={styles.text}>Distance{"\n"}{getDisplayDistance()}</Text>
+                </View>
+                <View style={styles.row}>
+                    <Text style={styles.text} >Steps{"\n"}{stepCount}</Text>
+                    <Text style={styles.text}>Running Time {"\n"}{formatTime(time)}</Text>
                 </View>
 
             </SafeAreaView>
@@ -252,20 +271,24 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
 
-    runinfo: {
-        flex: 4,
+    row: {
         backgroundColor: '#frff',
-        alignItems: 'center',
-        justifyContent: 'center',
         fontSize: 24,
         fontWeight: "bold",
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingHorizontal: 20,
+        marginBottom: 12,
     },
+
 
     text: {
         color: "dodgerblue",
         fontSize: 24,
         fontWeight: "bold",
         alignItems: 'center',
+        width: '48%',
+        textAlign: 'center',
 
     },
     buttonText: {

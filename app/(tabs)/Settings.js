@@ -2,13 +2,16 @@ import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity} from 'react-nati
 import React, {useContext, useState} from 'react'
 import ToggleSwitch from 'toggle-switch-react-native'
 import {GlobalContext, GlobalProvider} from "../GlobalContext";
+import { router } from 'expo-router';
 
 const Settings = () => {
-    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications } = useContext(GlobalContext);
-    //const [Units, setUnits] = useState("km");  // Initialize state
-    //const [Mode, setMode] = useState("Light");  // Initialize state
-    //const [NotificationsEnabled, setNotifications] = useState(true);  // Initialize state
+    const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername } = useContext(GlobalContext);
 
+    const logout = () => {
+        console.log('logout');
+        setUsername(""); // if logout button is pressed set async stored username to ""  (this is just the cached username, database will be used to store usernames)
+        router.replace('/');
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -27,32 +30,32 @@ const Settings = () => {
             </View>
 
             <View style={styles.switches}>
-                <Text>Dark Mode</Text>
+                <Text>Light Mode</Text>
                 <ToggleSwitch
-                    isOn={Mode === "Dark"}
+                    isOn={lightDarkMode === "Dark"}
                     onColor="blue"
                     offColor="green"
                     labelStyle={{ color: "black", fontWeight: "900" }}
                     size="large"
-                    onToggle={isOn => isOn ?  setMode("Dark") : setMode("Light")}
+                    onToggle={isOn => isOn ?  setLightDarkMode("Dark") : setLightDarkMode("Light")}
                 />
-                <Text>Light Mode</Text>
+                <Text>Dark Mode</Text>
             </View>
 
             <View style={styles.switches}>
                 <Text>Notifications On</Text>
                 <ToggleSwitch
-                    isOn={!NotificationsEnabled}
+                    isOn={NotificationsEnabled === "false"}
                     onColor="blue"
                     offColor="green"
                     labelStyle={{ color: "black", fontWeight: "900" }}
                     size="large"
-                    onToggle={isOn => isOn ?  setNotifications(false) : setNotifications(true)}
+                    onToggle={isOn => isOn ?  setNotifications("false") : setNotifications("true")}
                 />
                 <Text>Notifications Off</Text>
             </View>
 
-            <TouchableOpacity id="Logout" style={styles.logoutButton}>
+            <TouchableOpacity id="Logout" style={styles.logoutButton} onPress={logout}>
                 <Text style={styles.buttonText}>Logout</Text>
             </TouchableOpacity>
 
@@ -78,7 +81,8 @@ const styles = StyleSheet.create({
             alignItems: 'center',
             fontSize: 24,
             fontWeight: "bold",
-            gap : '20'
+            gap : '20',
+            justifyContent: 'center',
         },
         header: {
             flex: 1,
@@ -130,3 +134,5 @@ const styles = StyleSheet.create({
 
 
 });
+
+

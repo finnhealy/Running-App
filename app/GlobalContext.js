@@ -1,16 +1,78 @@
-import React, { createContext, useState } from "react";
-
+import React, {createContext, useEffect, useState} from "react";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+console.log("GlobalProvider mounted");
 // Create Context
 export const GlobalContext = createContext();
 
 export const GlobalProvider = ({ children }) => {
-    const [Units, setUnits] = useState("km");  // Example global variable
+    const [Units, setUnitsState] = useState("km");  // global variables
     const [Mode, setMode] = useState("Light");
-    const [NotificationsEnabled, setNotifications] = useState(true);  // Initialize state
+    const [NotificationsEnabled, setNotificationsState] = useState("true");  // Initialize state
+    const [username, setUsernameState] = useState("");
+    const [password, setPassword] = useState("");
+    const [lightDarkMode, setLightDarkModeState] = useState("Light");
+
+    const setUnits = async (units) => { // these are setters to be accessed from other files
+        try { // they effectively set the state variables and also store in aysncStorage ( reacts version of local storage)
+            setUnitsState(units);
+            await AsyncStorage.setItem('units', units);
+        } catch (e) {
+            console.log("Error saving units:", e);
+        }
+    };
+
+    const setUsername = async (username) => {
+        console.log(username);
+        try {
+            setUsernameState(username);
+            await AsyncStorage.setItem('username', username);
+        } catch (e) {
+            console.log("Error saving username:", e);
+        }
+    };
+
+    const setLightDarkMode = async (mode) => {
+        console.log("setting mode to " + mode)
+        try {
+            setLightDarkModeState(mode);
+            await AsyncStorage.setItem('lightDarkMode', mode);
+        } catch (e) {
+            console.log("Error saving username:", e);
+        }
+    }
+
+    const setNotifications = async (notifications) => {
+        try {
+            setNotificationsState(notifications);
+            await AsyncStorage.setItem('notifications', notifications);
+        } catch (e) {
+            console.log("Error saving username:", e);
+        }
+    }
+
+
+    useEffect(() => { // this runs on page load, tries to load all items from aysncStorage
+        const loadData = async () => {
+            try {
+                const units = await AsyncStorage.getItem("units");
+                const username = await AsyncStorage.getItem("username");
+                const lightDarkMode = await AsyncStorage.getItem("lightDarkMode");
+                const notifications = await AsyncStorage.getItem("notifications");
+                if(units) setUnitsState(units);
+                if(username)setUsernameState(username);
+                if(lightDarkMode)setLightDarkModeState(lightDarkMode);
+                if(notifications)setNotificationsState(notifications);
+            } catch (e) {
+                console.log("Error loading units:", e);
+            }
+        };
+        loadData();
+    }, []);
 
     return (
-        <GlobalContext.Provider value={{ Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications }}>
+        <GlobalContext.Provider value={{ Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username, setUsername, setUsernameState,  password, setPassword, lightDarkMode, setLightDarkMode}}>
             {children}
         </GlobalContext.Provider>
     );
 };
+
