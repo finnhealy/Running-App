@@ -1,65 +1,105 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from "@react-navigation/stack";
+
 import Icon from 'react-native-vector-icons/Ionicons';
+
 import HomeScreen from './Home';
 import TipsScreen from './Tips';
 import RunScreen from './Run';
-import LeaderboardScreen from './Leaderboard';
 import SettingsScreen from './Settings';
-import icons from '../../constants/icons';
-import {GlobalProvider} from "../GlobalContext";
 
+import LeaderboardScreen from './Leaderboard';
+
+// Import the tables from directory
+import DistanceCoveredW from '../tables/distanceWeek';
+import DistanceCoveredAT from '../tables/distanceCovered';
+import longestRunTW from '../tables/longestRunTW';
+
+
+import { GlobalProvider } from '../GlobalContext';
+
+const Stack = createStackNavigator();
 const Tabs = createBottomTabNavigator();
+
+// Stack Navigator for Leaderboard
+function LeaderboardStack() {
+    return (
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="LeaderboardMain" component={LeaderboardScreen} />
+
+            <Stack.Screen
+                name="Weekly Distance"
+                component={DistanceCoveredW}
+                options={{ presentation: 'modal' }}
+            />
+            <Stack.Screen
+                name="DistanceAllTime"
+                component={DistanceCoveredAT}
+                options={{ presentation: 'modal' }}
+            />
+            <Stack.Screen
+                name="longestRunTW"
+                component={longestRunTW}
+                options={{ presentation: 'modal' }}
+            />
+        </Stack.Navigator>
+    );
+}
 
 export default () => {
     return (
-            <Tabs.Navigator>
-            <Tabs.Screen
-                name="Home"
-                component={HomeScreen}
-                options={{
-                    tabBarIcon: ({ color, size }) => (
-                        <Icon name="home-outline" size={size} color={color} />
-                    ),
-                }}
-            />
-            <Tabs.Screen
-                name="Tips"
-                component={TipsScreen}  // Pass the TipsScreen component here
-                options={{
-                    tabBarIcon: ({ color, size }) => (
-                        <Icon name="bulb-outline" size={size} color={color} />
-                    ),
-                }}
-            />
-            <Tabs.Screen
-                name="Run"
-                component={RunScreen}
-                options={{
-                    tabBarIcon: ({ color, size }) => (
-                        <Icon name="play" size={size} color={color} />
-                    ),
-                }}
-            />
-            <Tabs.Screen
-                name="Leaderboard"
-                component={LeaderboardScreen}
-                options={{
-                    tabBarIcon: ({ color, size }) => (
-                        <Icon name="trophy-outline" size={size} color={color} />
-                    ),
-                }}
-            />
-            <Tabs.Screen
-                name="Settings"
-                component={SettingsScreen}
-                options={{
-                    tabBarIcon: ({ color, size }) => (
-                        <Icon name="settings-outline" size={size} color={color} />
-                    ),
-                }}
-            />
-        </Tabs.Navigator>
+        <GlobalProvider>
 
+            <Tabs.Navigator screenOptions={{ headerShown: false }}>
+                <Tabs.Screen
+                    name="Home"
+                    component={HomeScreen}
+                    options={{
+                        tabBarIcon: ({ color, size }) => (
+                            <Icon name="home-outline" size={size} color={color} />
+                        ),
+                    }}
+                />
+                <Tabs.Screen
+                    name="Tips"
+                    component={TipsScreen}
+                    options={{
+                        tabBarIcon: ({ color, size }) => (
+                            <Icon name="bulb-outline" size={size} color={color} />
+                        ),
+                    }}
+                />
+                <Tabs.Screen
+                    name="Run"
+                    component={RunScreen}
+                    options={{
+                        tabBarIcon: ({ color, size }) => (
+                            <Icon name="play" size={size} color={color} />
+                        ),
+                    }}
+                />
+                {/* Use LeaderboardStack instead of LeaderboardScreen */}
+                <Tabs.Screen
+                    name="Leaderboard"
+                    component={LeaderboardStack}
+                    options={{
+                        tabBarIcon: ({ color, size }) => (
+                            <Icon name="trophy-outline" size={size} color={color} />
+                        ),
+                    }}
+                />
+                <Tabs.Screen
+                    name="Settings"
+                    component={SettingsScreen}
+                    options={{
+                        tabBarIcon: ({ color, size }) => (
+                            <Icon name="settings-outline" size={size} color={color} />
+                        ),
+                    }}
+                />
+            </Tabs.Navigator>
+        </GlobalProvider>
     );
-};
+}
+
