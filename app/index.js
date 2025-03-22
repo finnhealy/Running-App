@@ -10,12 +10,12 @@ So only one button is used and limited text, with their function and display cha
 
 const StartPage = () => {
   const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
-  const { username, setUsername, password, setPassword } = useContext(GlobalContext);
+  const { username, setUsername, password, setPassword } = useContext(GlobalContext); // use context just means it is shared across all files
   const [mode, setMode] = useState("Login");
 
   const handleLogin = () => {
     // do login database operations
-    router.replace('/(tabs)/Home');
+    router.replace('/(tabs)/Home'); // sends user to hom epage
   };
 
   const handleSignup = () => {
@@ -24,11 +24,11 @@ const StartPage = () => {
   }
 
   const buttonPress = () => {
-    mode === "Login" ? handleLogin() : handleSignup();
+    mode === "Login" ? handleLogin() : handleSignup(); // if mode is login then login otherwise signup
   }
 
   const modeSwitch = () => {
-    if (mode === "Login"){
+    if (mode === "Login"){ // this is called when the user wants to switch the mode
       switchToSignUp();
     }else{
       switchToLogin();
@@ -36,13 +36,11 @@ const StartPage = () => {
   }
 
   const switchToLogin = () => {
-    console.log("switch to login")
     setMode("Login");
     setSwitchText("Don't have an account? Sign up");
   }
 
   const switchToSignUp = () => {
-    console.log("switch to signup")
     setMode("Sign up");
     setSwitchText("Already have an account? Log in");
 
