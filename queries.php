@@ -19,7 +19,7 @@
                     p.username,
                     SUM(r.distance) AS distanceWeek,
                     MAX(r.distance) AS LongestRunWeek,
-                    AVG(r.avgSpeed) AS AverageSpeedWeek,
+                    ROUND(((SUM(r.distance) / SUM(r.time)) * 3.6), 2) AS AverageSpeedWeek,
                     p.lifetimeDistance,
                     p.averageSpeed,
                     (SELECT MAX(distance) FROM run WHERE run.UserID = p.UserID) AS longestRun

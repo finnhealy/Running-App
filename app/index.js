@@ -12,18 +12,22 @@ const StartPage = () => {
   const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
   const { username, setUsername, password, setPassword } = useContext(GlobalContext); // use context just means it is shared across all files
   const [mode, setMode] = useState("Login");
+  const [inputUsername, setInputUsername] = useState("");
+  const [inputPassword, setInputPassword] = useState("");
 
   const handleLogin = () => {
     // do login database operations
-    router.replace('/(tabs)/Home'); // sends user to hom epage
+    router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
   };
 
   const handleSignup = () => {
     // do signup database operations
-    router.replace('/(tabs)/Home');
+    router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
   }
 
   const buttonPress = () => {
+    setUsername(inputUsername);
+    setPassword(inputPassword);
     mode === "Login" ? handleLogin() : handleSignup(); // if mode is login then login otherwise signup
   }
 
@@ -45,28 +49,33 @@ const StartPage = () => {
     setSwitchText("Already have an account? Log in");
 
   }
+  if(username === ""){ // username is loaded from globalcontext page which loads from storage, if its "" display login page
+    return (
+        <SafeAreaView  style={styles.container}>
+          <TextInput
+              style={styles.input}
+              placeholder="Username"
+              value={inputUsername}
+              onChangeText={setInputUsername}
+              placeholderTextColor="#888"
+          />
+          <TextInput
+              style={styles.input}
+              placeholder="Password"
+              value={inputPassword}
+              onChangeText={setInputPassword}
+              placeholderTextColor="#888"
+          />
+          <TouchableOpacity onPress={buttonPress} style={styles.loginButton}><Text style={styles.loginText}>{mode}</Text></TouchableOpacity>
+          <TouchableOpacity onPress={modeSwitch}><Text style={styles.switchText}>{switchText}</Text></TouchableOpacity>
 
-  return (
-      <SafeAreaView  style={styles.container}>
-        <TextInput
-            style={styles.input}
-            placeholder="Username"
-            value={username}
-            onChangeText={setUsername}
-            placeholderTextColor="#888"
-        />
-        <TextInput
-            style={styles.input}
-            placeholder="Password"
-            value={password}
-            onChangeText={setPassword}
-            placeholderTextColor="#888"
-        />
-        <TouchableOpacity onPress={buttonPress} style={styles.loginButton}><Text style={styles.loginText}>{mode}</Text></TouchableOpacity>
-        <TouchableOpacity onPress={modeSwitch}><Text style={styles.switchText}>{switchText}</Text></TouchableOpacity>
+        </SafeAreaView>
+    );
+  }else{ // if username is set, transfer user to the app
+    console.log("username is:" + username + ".");
+    return <Redirect href="/Home" />;
+  }
 
-      </SafeAreaView>
-  );
 };
 
 const styles = StyleSheet.create({
