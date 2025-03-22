@@ -8,7 +8,6 @@ import {GlobalContext} from "../GlobalContext";
 
 const Run = () => {
     const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
-    console.log("🏃 Username from context in Run screen:", username);
     // use state reloads the ui when changed, use ref doesn't.
     const [tracking, setTracking] = useState(false); // keeps track of wether user has initiated tracking. used for distance, time, steps and displaying of appropiate buttons
     const [stepCount, setStepCount] = useState(0); // used to track user step count
