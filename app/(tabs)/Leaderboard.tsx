@@ -1,23 +1,17 @@
-import {View, Text, Animated, StyleSheet, Button, SafeAreaView, Dimensions, TouchableOpacity, Image} from 'react-native'
-import React, { useRef, useEffect } from "react";
-import Svg, {Path, Rect} from 'react-native-svg';
-import ScrollView = Animated.ScrollView;
+import { View, Text, Animated, StyleSheet, SafeAreaView, Dimensions, TouchableOpacity, Image, ScrollView } from 'react-native';
+import React, { useRef, useEffect, useState } from "react";
 
-
-/*  Used for scaling image */
-
+/* Used for scaling image */
 const { width } = Dimensions.get("window");
 const imgWidth = width * 0.95;
 
-
-
-
-const ProgressBar = ({progress}) => {
+const ProgressBar = ({ progress }) => {
     const animatedWidth = useRef(new Animated.Value(0)).current;
 
     useEffect(() => {
         Animated.timing(animatedWidth, {
             toValue: progress, // Progress value (0 to 100)
+            duration: 1000,  // Smooth animation duration
             useNativeDriver: false,
         }).start();
     }, [progress]);
@@ -34,38 +28,51 @@ const ProgressBar = ({progress}) => {
     );
 };
 
-
 const LeaderboardScreen = ({ navigation }) => {
-    const [progress, setProgress] = React.useState(0);
+    const [progress, setProgress] = useState(0);
 
     return (
         <SafeAreaView style={styles.app}>
-
             <Text style={styles.MT}>Stats</Text>
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerClassName="pb-32 px-7"
+                contentContainerStyle={{ paddingBottom: 32, paddingHorizontal: 7 }} // Fixed
             >
-            <Text style={styles.GT}>Progress Towards Weekly Goal: </Text>
-            <ProgressBar progress={progress}/>
+                <Text style={styles.GT}>Progress Towards Weekly Goal:</Text>
+                <ProgressBar progress={progress} />
 
-            <Text style={styles.LT}>Leaderboard Screen</Text>
+                <Text style={styles.subTitle}>Weekly</Text>
 
-            <TouchableOpacity activeOpacity = { .5 } onPress={() => navigation.navigate('longestRunTW')}>
-                <Image source={require('../../assets/images/LongRTW.png')} style = {styles.ImagesStyle} />
-            </TouchableOpacity>
+                {/* Link to Weekly Distance */}
+                <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Weekly Distance')}>
+                    <Image source={require('../../assets/images/DCTW.png')} style={styles.ImagesStyle} />
+                </TouchableOpacity>
 
-            <TouchableOpacity activeOpacity = { .5 } onPress={() => navigation.navigate('Weekly Distance')}>
-                <Image source={require('../../assets/images/DCTW.png')} style = {styles.ImagesStyle} />
-            </TouchableOpacity>
+                {/* Link to Weekly Fastest */}
+                <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Week Fastest')}>
+                    <Image source={require('../../assets/images/fastestW.png')} style={styles.ImagesStyle} />
+                </TouchableOpacity>
 
-            <TouchableOpacity activeOpacity = { .5 } onPress={() => navigation.navigate('DistanceAllTime')}>
-                <Image source={require('../../assets/images/MGC.png')} style = {styles.ImagesStyle} />
-            </TouchableOpacity>
+                {/* Link to Weekly Longest Run */}
+                <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('longestRunTW')}>
+                    <Image source={require('../../assets/images/LongRTW.png')} style={styles.ImagesStyle} />
+                </TouchableOpacity>
+
+                <Text style={styles.subTitle}>All Time</Text>
+
+                {/* Link to Distance All Time */}
+                <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('DistanceAllTime')}>
+                    <Image source={require('../../assets/images/MGC.png')} style={styles.ImagesStyle} />
+                </TouchableOpacity>
+
+                {/* Link to Fastest Runner All Time */}
+                <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Fastest Feet')}>
+                    <Image source={require('../../assets/images/fastestAT.png')} style={styles.ImagesStyle} />
+                </TouchableOpacity>
             </ScrollView>
         </SafeAreaView>
     );
-}
+};
 
 const styles = StyleSheet.create({
     container: {
@@ -90,18 +97,17 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         fontSize: 24,
         color: "black",
-
     },
     ImagesStyle: {
         width: imgWidth,
         height: 120,
         borderColor: '#6E8491',
-        opacity: 10,
-        borderWidth: 2, // Ensure the border is visible
+        opacity: 1, // Fixed opacity issue
+        borderWidth: 2,
         borderRadius: 10,
         marginTop: 15,
     },
-    MT : {
+    MT: {
         fontSize: 35,
         color: '#0F0B90',
         fontWeight: "bold",
@@ -109,22 +115,20 @@ const styles = StyleSheet.create({
         margin: 10,
         marginBottom: 15,
     },
-    LT : {
-        fontSize: 30,
-        color: '#0F0B90',
-        fontWeight: "bold",
-        textAlign: "center",
-        margin:10,
-        marginBottom: 20,
-    },
-    GT : {
+    GT: {
         fontSize: 20,
         color: '#0F0B90',
         fontWeight: "bold",
         textAlign: "center",
-
-    }
-
+    },
+    subTitle: {
+        fontSize: 25,
+        color: '#0F0B90',
+        fontWeight: "bold",
+        textAlign: "center",
+        textDecorationLine: 'underline',
+        marginTop: 20,
+    },
 });
 
 export default LeaderboardScreen;
