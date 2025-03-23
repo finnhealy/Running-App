@@ -1,10 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Button, StyleSheet, View, Text, TouchableOpacity, SafeAreaView } from 'react-native';
+import {Alert, Button, StyleSheet, View, Text, TouchableOpacity, SafeAreaView, Image, Dimensions} from 'react-native';
 import React, {useRef, useState, useEffect, useContext} from 'react';
 import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
 import {GlobalContext} from "../GlobalContext";
 
+const { width } = Dimensions.get("window");
+const imgWidth = width * 0.75;
+const imgHeight = imgWidth * (5/6);
 
 const Run = () => {
     const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
@@ -211,6 +214,8 @@ const Run = () => {
                     <Text style={styles.text}>Fitness App</Text>
                 </View>
 
+                <Image source={require('../../assets/images/RunLogoExample.png')} style = {styles.ImagesStyle} />
+
                 <View style={styles.middle}>
                     {!tracking && ( // if tracking is true, rest of the statemenet isn't evaluated so button won't display
                         <TouchableOpacity id="startbutton" style={styles.startStopButton} onPress={startTracking}>
@@ -302,7 +307,16 @@ const styles = StyleSheet.create({
         alignItems: "center",
         borderRadius: 15, // Round button if wanted
         backgroundColor: "#0b5edc", // navy-ish
-    }
+    },
+    ImagesStyle: {
+        width: 300,
+        height:363,
+        borderColor: '#6E8491',
+        opacity: 10,
+
+        marginTop: 15,
+        margin: "auto",
+    },
 
 
 });

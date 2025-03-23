@@ -15,6 +15,8 @@ import LeaderboardScreen from './Leaderboard';
 import DistanceCoveredW from '../tables/distanceWeek';
 import DistanceCoveredAT from '../tables/distanceCovered';
 import longestRunTW from '../tables/longestRunTW';
+import fastestRunner from '../tables/avgSpeed';
+import fastestRunnerW from '../tables/avgSpeedW';
 
 
 import { GlobalProvider } from '../GlobalContext';
@@ -41,6 +43,16 @@ function LeaderboardStack() {
             <Stack.Screen
                 name="longestRunTW"
                 component={longestRunTW}
+                options={{ presentation: 'modal' }}
+            />
+            <Stack.Screen
+                name="Fastest Feet"
+                component={fastestRunner}
+                options={{ presentation: 'modal' }}
+            />
+            <Stack.Screen
+                name="Week Fastest"
+                component={fastestRunnerW}
                 options={{ presentation: 'modal' }}
             />
         </Stack.Navigator>
