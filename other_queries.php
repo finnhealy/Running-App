@@ -20,17 +20,15 @@ $userID = safePost($conn, "userID");
 $averageSpeed = safePost($conn, "averageSpeed");
 $lifetimeDistance = safePost($conn, "lifeDist");
 $username = safePost($conn, "username");
+$password = safePost($conn, "password");
 
 // For the run Database
 $runId = safePost($conn, "runId");
-//$UserID
 $avgSpeed = safePost($conn, "avgSpeed");
 $distance = safePost($conn, "distance");
 $date = safePost($conn, "date");
 $time = safePost($conn, "time");
-echo "<p>$userID, $averageSpeed, $lifetimeDistance, $username, $date, $time</p>";
 
-// You would change `person` to run if doing the run database and obviously change the column headers to the run table
 function insertRun($conn, $runId, $userID, $avgSpeed, $distance, $date, $time){
     $sql = "INSERT INTO `run` (`runId`, `UserID`, `avgSpeed`, `distance`, `date`, `time`)
                 VALUES (?, ?, ?, ?, ?, ?);";
@@ -44,11 +42,11 @@ function insertRun($conn, $runId, $userID, $avgSpeed, $distance, $date, $time){
     $stmt->close();
 }
 
-function insertUser($conn, $username, $userId, $averageSpeed, $lifetimeDistance){
-    $sql = "INSERT INTO `person` (`username`, `UserID`, `averageSpeed`, `lifetimeDistance`)
-                VALUES (?, ?, ?, ?);";
+function signup($conn, $username, $password){
+    $sql = "INSERT INTO `person` (`username`, `averageSpeed`, `lifetimeDistance`, `password`)
+                VALUES (?, 0, 0, ?);";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ssi", $username, $userId, $averageSpeed, $lifetimeDistance);
+    $stmt->bind_param("ss", $username, $password);
     if ($stmt->execute()) {
         echo "New user created successfully";
     } else {
@@ -81,7 +79,50 @@ function deleteUser($conn, $userID){
     $stmt->close();
 }
 
+function login($conn, $username, $password){
+    $sql = "SELECT * FROM 'person' WHERE 'username' = ? && 'password' = ?;";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("ss", $username, $password);
+    if($stmt->execute()){
+        echo "User logged in successfully";
+    } else {
+        echo "Error: " . $stmt->error;
+    }
+    $stmt->close();
+}
 
+function updateSpeed($conn, $averageSpeed){
+    //query for updating average speed in person after each run
+    $sql = "UPDATE person p
+JOIN (
+    SELECT UserID, ROUND((SUM(distance) / SUM(time)) * 3.6, 2) AS avg_speed
+    FROM run
+    GROUP BY UserID
+) r ON p.UserID = r.UserID
+SET p.averageSpeed = r.avg_speed;";
+}
+
+function updateDistance($conn, $averageDistance){
+    //query for updating lifetime distance after each run
+    $sql = "UPDATE person p 
+    JOIN (SELECT UserID, SUM(distance) AS dist 
+          FROM run 
+          GROUP BY UserID
+    ) r ON p.UserID = r.UserID 
+    SET p.lifetimeDistance = r.dist;";
+}
+
+if($action == "login"){
+    login($conn, $username, $password);
+} else if($action == "signup"){
+    signup($conn, $username, $password);
+} else if($action == "deleteUser"){
+    deleteUser($conn, $username);
+} else if($action == "deleteRun"){
+    deleteRun($conn, $runId);
+} else if($action == "insertRun"){
+    insertRun($conn, $runId, $userID, $averageSpeed, $distance, $date, $time);
+}
 
 //Disconnect
 $conn->close();
