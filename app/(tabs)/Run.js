@@ -203,6 +203,8 @@ const Run = () => {
         return Math.round(minsPace) + " : " + Math.round(secsPace)
 
         //ignoring if pace is slower than 60 mins per km or distance less 10m
+        // test
+
     }
 
     return (
