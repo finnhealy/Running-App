@@ -1,17 +1,29 @@
 import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity} from 'react-native'
-import React, {useContext, useState} from 'react'
+import React, {useContext, useEffect, useState} from 'react'
 import ToggleSwitch from 'toggle-switch-react-native'
 import {GlobalContext, GlobalProvider} from "../GlobalContext";
 import { router } from 'expo-router';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Settings = () => {
-    const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername } = useContext(GlobalContext);
+    const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername, username, setUsernameState} = useContext(GlobalContext);
 
     const logout = async () => {
         console.log('logout');
-        await setUsername(""); // if logout button is pressed set async stored username to ""  (this is just the cached username, database will be used to store usernames)
-        router.replace('/');
-    }
+        await AsyncStorage.removeItem("username");
+        await setUsername(); // if logout button is pressed set async stored username to ""  (this is just the cached username, database will be used to store usernames)
+        console.log(username);
+        const allKeys = await AsyncStorage.getAllKeys();
+        console.log("All keys after clearing:", allKeys);
+        setTimeout(() => {
+            router.replace('/');
+        }, 100);
+    };
+
+
+
+
+
 
     return (
         <SafeAreaView style={styles.container}>

@@ -11,14 +11,13 @@ So only one button is used and limited text, with their function and display cha
 const StartPage = () => {
   const shakeAnimation = useRef(new Animated.Value(0)).current;  // useRef ensures animation not reset across renders and 0 means theres no horizontal shift at this point
   const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
-  const { username, setUsername, password, setPassword } = useContext(GlobalContext); // use context just means it is shared across all files
+  const { username, setUsername, password, setPassword} = useContext(GlobalContext); // use context just means it is shared across all files
   const [mode, setMode] = useState("Login");
   let [inputUsername, setInputUsername] = useState("");
   let [inputPassword, setInputPassword] = useState("");
 
   const handleLogin = () => {
     // do login database operations
-
     fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
       method: 'POST',
       headers: {
@@ -28,7 +27,10 @@ const StartPage = () => {
     })
         .then(r => r.text())
         .then(data =>{
-          if(data === "User logged in successfully"){
+          console.log(data);
+          if(data === "True"){
+            setUsername(inputUsername)
+            setPassword(inputPassword)
             inputUsername = "";
             inputPassword = "";
             router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
@@ -65,14 +67,14 @@ const StartPage = () => {
     })
         .then(r => r.text())
         .then(data => console.log(data));
+    setUsername(inputUsername)
+    setPassword(inputPassword)
     inputUsername = "";
     inputPassword = "";
     router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
   }
 
   const buttonPress = async () => {
-    setUsername(inputUsername);
-    setPassword(inputPassword);
     mode === "Login" ? handleLogin() : handleSignup(); // if mode is login then login otherwise signup
 
   }
@@ -95,7 +97,7 @@ const StartPage = () => {
     setSwitchText("Already have an account? Log in");
 
   }
-  if(username === ""){ // username is loaded from globalcontext page which loads from storage, if its "" display login page
+  if(!username){ // username is loaded from globalcontext page which loads from storage, if its "" display login page
     return (
         <SafeAreaView  style={styles.container}>
           <Animated.View style={{ transform: [{ translateX: shakeAnimation }] }}>
@@ -120,6 +122,7 @@ const StartPage = () => {
         </SafeAreaView>
     );
   }else{ // if username is set, transfer user to the app
+    console.log(inputUsername)
     console.log("username is:" + username + ".");
     return <Redirect href="/Home" />;
   }
