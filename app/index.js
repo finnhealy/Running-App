@@ -17,7 +17,22 @@ const StartPage = () => {
 
   const handleLogin = () => {
     // do login database operations
-    router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
+
+    fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: `username=${encodeURIComponent(inputUsername)}&password=${encodeURIComponent(inputPassword)}&action=login`
+    })
+        .then(r => r.text())
+        .then(data =>{
+          if(data === "User logged in successfully"){
+            router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
+          }
+        });
+    inputUsername = "";
+    inputPassword = "";
   };
 
   const handleSignup = () => {
