@@ -4,6 +4,7 @@ import React, {useRef, useState, useEffect, useContext} from 'react';
 import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
 import {GlobalContext} from "../GlobalContext";
+import MapView from 'react-native-maps';
 
 const { width } = Dimensions.get("window");
 const imgWidth = width * 0.75;
@@ -24,6 +25,7 @@ const Run = () => {
     const startTimeRef = useRef(null); // time when tracking was started
     const lastStepCount= useRef(0);
     const stepCountRef = useRef(0); // Stores latest step count
+    const [location, setLocation] = useState(null); // User's location
 
     const formatTime = (totalSeconds) => {
         // calculates the minutes hours and seconds so they are correct
@@ -46,6 +48,17 @@ const Run = () => {
         }
         return true;
     };
+
+    useEffect(() => {
+        (async () => {
+            try {
+                let location = await Location.getCurrentPositionAsync({});
+                setLocation(location);
+            } catch (error) {
+                console.log("Error getting location:", error);
+            }
+        })();
+    }, []);
 
 
     useEffect(() => {  // used to update steps count automatically
@@ -215,8 +228,16 @@ const Run = () => {
                 <View style={styles.header}>
                     <Text style={styles.text}>Fitness App</Text>
                 </View>
-
-                <Image source={require('../assets/images/RunLogoExample.png')} style = {styles.ImagesStyle} />
+                <MapView
+                    style={styles.mapStyle}
+                    showsUserLocation={true} // generates marker
+                    initialRegion={location ? { // Use location or if none just show the map (if location then {} else : null)
+                        latitude: location.coords.latitude,
+                        longitude: location.coords.longitude,
+                        latitudeDelta: 0.012, //These are for zooming in and out, these are most commonly used defualt values
+                        longitudeDelta: 0.011,
+                    } : null}
+                />
 
                 <View style={styles.middle}>
                     {!tracking && ( // if tracking is true, rest of the statemenet isn't evaluated so button won't display
@@ -310,15 +331,13 @@ const styles = StyleSheet.create({
         borderRadius: 15, // Round button if wanted
         backgroundColor: "#0b5edc", // navy-ish
     },
-    ImagesStyle: {
+    mapStyle: {
         width: 300,
         height:363,
-        borderColor: '#6E8491',
         opacity: 10,
-
+        borderRadius: 15,
         marginTop: 15,
         margin: "auto",
     },
-
 
 });
