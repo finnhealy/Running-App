@@ -31,7 +31,7 @@ $date = safePost($conn, "date");
 $time = safePost($conn, "time");
 
 function insertRun($conn, $runId, $userID, $avgSpeed, $distance, $date, $time){
-    $sql = "INSERT INTO `run` (`runId`, `UserID`, `avgSpeed`, `distance`, `date`, `time`)
+    $sql = "INSERT INTO run (runId, UserID, avgSpeed, distance, date, time)
                 VALUES (?, ?, ?, ?, ?, ?);";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("iiddss", $runId, $userID, $avgSpeed, $distance, $date, $time);
@@ -44,7 +44,7 @@ function insertRun($conn, $runId, $userID, $avgSpeed, $distance, $date, $time){
 }
 
 function signup($conn, $username, $password){
-    $sql = "INSERT INTO `person` (`username`, `averageSpeed`, `lifetimeDistance`, `password`)
+    $sql = "INSERT INTO person (username, averageSpeed, lifetimeDistance, password)
                 VALUES (?, 0, 0, ?);";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("ss", $username, $password);
@@ -57,7 +57,7 @@ function signup($conn, $username, $password){
 }
 
 function deleteRun($conn, $runId){
-    $sql = "DELETE FROM `run` WHERE `runId` = ?;";
+    $sql = "DELETE FROM run WHERE runId = ?;";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $runId);
     if($stmt->execute()){
@@ -69,7 +69,7 @@ function deleteRun($conn, $runId){
 }
 
 function deleteUser($conn, $userID){
-    $sql = "DELETE FROM `person` WHERE `userID` = ?;";
+    $sql = "DELETE FROM person WHERE userID = ?;";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $userID);
     if($stmt->execute()){
@@ -81,11 +81,16 @@ function deleteUser($conn, $userID){
 }
 
 function login($conn, $username, $password){
-    $sql = "SELECT * FROM 'person' WHERE 'username' = ? && 'password' = ?;";
+    $sql = "SELECT * FROM person WHERE username = ? && password = ?;";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("ss", $username, $password);
     if($stmt->execute()){
-        echo "User logged in successfully";
+        $result = $stmt->get_result();
+        if($result->num_rows > 0){
+            echo "True";
+        } else {
+            echo "False";
+        }
     } else {
         echo "Error: " . $stmt->error;
     }
