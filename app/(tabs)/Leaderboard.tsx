@@ -45,29 +45,29 @@ const LeaderboardScreen = ({ navigation }) => {
 
                 {/* Link to Weekly Distance */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Weekly Distance')}>
-                    <Image source={require('../../assets/images/DCTW.png')} style={styles.ImagesStyle} />
+                    <Image source={require('../assets/images/DCTW.png')} style={styles.ImagesStyle} />
                 </TouchableOpacity>
 
                 {/* Link to Weekly Fastest */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Week Fastest')}>
-                    <Image source={require('../../assets/images/fastestW.png')} style={styles.ImagesStyle} />
+                    <Image source={require('../assets/images/fastestW.png')} style={styles.ImagesStyle} />
                 </TouchableOpacity>
 
                 {/* Link to Weekly Longest Run */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('longestRunTW')}>
-                    <Image source={require('../../assets/images/LongRTW.png')} style={styles.ImagesStyle} />
+                    <Image source={require('../assets/images/LongRTW.png')} style={styles.ImagesStyle} />
                 </TouchableOpacity>
 
                 <Text style={styles.subTitle}>All Time</Text>
 
                 {/* Link to Distance All Time */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('DistanceAllTime')}>
-                    <Image source={require('../../assets/images/MGC.png')} style={styles.ImagesStyle} />
+                    <Image source={require('../assets/images/MGC.png')} style={styles.ImagesStyle} />
                 </TouchableOpacity>
 
                 {/* Link to Fastest Runner All Time */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Fastest Feet')}>
-                    <Image source={require('../../assets/images/fastestAT.png')} style={styles.ImagesStyle} />
+                    <Image source={require('../assets/images/fastestAT.png')} style={styles.ImagesStyle} />
                 </TouchableOpacity>
             </ScrollView>
         </SafeAreaView>

@@ -216,7 +216,7 @@ const Run = () => {
                     <Text style={styles.text}>Fitness App</Text>
                 </View>
 
-                <Image source={require('../../assets/images/RunLogoExample.png')} style = {styles.ImagesStyle} />
+                <Image source={require('../assets/images/RunLogoExample.png')} style = {styles.ImagesStyle} />
 
                 <View style={styles.middle}>
                     {!tracking && ( // if tracking is true, rest of the statemenet isn't evaluated so button won't display
