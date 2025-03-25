@@ -1,6 +1,6 @@
 import {Redirect, router} from 'expo-router';
-import React, {useContext, useState} from 'react';
-import {TouchableOpacity, Text, StyleSheet, SafeAreaView, TextInput} from 'react-native';
+import React, {useContext, useRef, useState} from 'react';
+import {TouchableOpacity, Text, StyleSheet, SafeAreaView, TextInput, Animated} from 'react-native';
 import {GlobalContext} from "./GlobalContext";
 
 /* This page uses the mode variable to keep track of wether the state is login or signup
@@ -9,6 +9,7 @@ So only one button is used and limited text, with their function and display cha
  */
 
 const StartPage = () => {
+  const shakeAnimation = useRef(new Animated.Value(0)).current;  // useRef ensures animation not reset across renders and 0 means theres no horizontal shift at this point
   const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
   const { username, setUsername, password, setPassword } = useContext(GlobalContext); // use context just means it is shared across all files
   const [mode, setMode] = useState("Login");
@@ -28,11 +29,28 @@ const StartPage = () => {
         .then(r => r.text())
         .then(data =>{
           if(data === "User logged in successfully"){
+            inputUsername = "";
+            inputPassword = "";
             router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
+          }else{
+            invalidLoginRequest();
           }
         });
-    inputUsername = "";
-    inputPassword = "";
+
+  };
+
+  const invalidLoginRequest = () => {
+    shake();
+  }
+
+  const shake = () => {
+    Animated.sequence([
+      Animated.timing(shakeAnimation, { toValue: 10, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnimation, { toValue: -10, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnimation, { toValue: 6, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnimation, { toValue: -6, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnimation, { toValue: 0, duration: 50, useNativeDriver: true }),
+    ]).start(); // when shake is called these animations will run
   };
 
   const handleSignup = () => {
@@ -80,6 +98,7 @@ const StartPage = () => {
   if(username === ""){ // username is loaded from globalcontext page which loads from storage, if its "" display login page
     return (
         <SafeAreaView  style={styles.container}>
+          <Animated.View style={{ transform: [{ translateX: shakeAnimation }] }}>
           <TextInput
               style={styles.input}
               placeholder="Username"
@@ -94,6 +113,7 @@ const StartPage = () => {
               onChangeText={setInputPassword}
               placeholderTextColor="#888"
           />
+          </Animated.View>
           <TouchableOpacity onPress={buttonPress} style={styles.loginButton}><Text style={styles.loginText}>{mode}</Text></TouchableOpacity>
           <TouchableOpacity onPress={modeSwitch}><Text style={styles.switchText}>{switchText}</Text></TouchableOpacity>
 
