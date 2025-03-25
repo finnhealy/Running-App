@@ -15,6 +15,7 @@ if ($conn->connect_error){
     die("Connection failed : ". $conn->connect_error); //FIXME remove details once working
 }
 
+$action = safePost($conn, "action");
 // For the person Database
 $userID = safePost($conn, "userID");
 $averageSpeed = safePost($conn, "averageSpeed");
@@ -30,7 +31,7 @@ $date = safePost($conn, "date");
 $time = safePost($conn, "time");
 
 function insertRun($conn, $runId, $userID, $avgSpeed, $distance, $date, $time){
-    $sql = "INSERT INTO `run` (`runId`, `UserID`, `avgSpeed`, `distance`, `date`, `time`)
+    $sql = "INSERT INTO run (runId, UserID, avgSpeed, distance, date, time)
                 VALUES (?, ?, ?, ?, ?, ?);";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("iiddss", $runId, $userID, $avgSpeed, $distance, $date, $time);
@@ -43,7 +44,7 @@ function insertRun($conn, $runId, $userID, $avgSpeed, $distance, $date, $time){
 }
 
 function signup($conn, $username, $password){
-    $sql = "INSERT INTO `person` (`username`, `averageSpeed`, `lifetimeDistance`, `password`)
+    $sql = "INSERT INTO person (username, averageSpeed, lifetimeDistance, password)
                 VALUES (?, 0, 0, ?);";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("ss", $username, $password);
@@ -56,7 +57,7 @@ function signup($conn, $username, $password){
 }
 
 function deleteRun($conn, $runId){
-    $sql = "DELETE FROM `run` WHERE `runId` = ?;";
+    $sql = "DELETE FROM run WHERE runId = ?;";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $runId);
     if($stmt->execute()){
@@ -68,7 +69,7 @@ function deleteRun($conn, $runId){
 }
 
 function deleteUser($conn, $userID){
-    $sql = "DELETE FROM `person` WHERE `userID` = ?;";
+    $sql = "DELETE FROM person WHERE userID = ?;";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $userID);
     if($stmt->execute()){
@@ -80,29 +81,40 @@ function deleteUser($conn, $userID){
 }
 
 function login($conn, $username, $password){
-    $sql = "SELECT * FROM 'person' WHERE 'username' = ? && 'password' = ?;";
+    $sql = "SELECT * FROM person WHERE username = ? && password = ?;";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("ss", $username, $password);
     if($stmt->execute()){
-        echo "User logged in successfully";
+        $result = $stmt->get_result();
+        if($result->num_rows > 0){
+            echo "True";
+        } else {
+            echo "False";
+        }
     } else {
         echo "Error: " . $stmt->error;
     }
     $stmt->close();
 }
 
-function updateSpeed($conn, $averageSpeed){
+function updateSpeed($conn){
     //query for updating average speed in person after each run
     $sql = "UPDATE person p
-JOIN (
-    SELECT UserID, ROUND((SUM(distance) / SUM(time)) * 3.6, 2) AS avg_speed
-    FROM run
-    GROUP BY UserID
-) r ON p.UserID = r.UserID
-SET p.averageSpeed = r.avg_speed;";
+    JOIN (
+        SELECT UserID, ROUND((SUM(distance) / SUM(time)) * 3.6, 2) AS avg_speed
+        FROM run
+        GROUP BY UserID
+    ) r ON p.UserID = r.UserID
+    SET p.averageSpeed = r.avg_speed;";
+    $result = $conn->query($sql);
+    if ($result->num_rows > 0) {
+        echo "Speed updated successfully";
+    } else {
+        echo "Error: " . $sql . "<br>" . $conn->error;
+    }
 }
 
-function updateDistance($conn, $averageDistance){
+function updateDistance($conn){
     //query for updating lifetime distance after each run
     $sql = "UPDATE person p 
     JOIN (SELECT UserID, SUM(distance) AS dist 
@@ -110,18 +122,39 @@ function updateDistance($conn, $averageDistance){
           GROUP BY UserID
     ) r ON p.UserID = r.UserID 
     SET p.lifetimeDistance = r.dist;";
+    $result = $conn->query($sql);
+    if ($result->num_rows > 0) {
+        echo "Distance updated successfully";
+    } else {
+        echo "Error: " . $sql . "<br>" . $conn->error;
+    }
 }
 
-if($action == "login"){
-    login($conn, $username, $password);
-} else if($action == "signup"){
-    signup($conn, $username, $password);
-} else if($action == "deleteUser"){
-    deleteUser($conn, $username);
-} else if($action == "deleteRun"){
-    deleteRun($conn, $runId);
-} else if($action == "insertRun"){
-    insertRun($conn, $runId, $userID, $averageSpeed, $distance, $date, $time);
+switch($action){
+    case "login":
+        login($conn, $username, $password);
+        break;
+    case "signup":
+        signup($conn, $username, $password);
+        break;
+    case "deleteRun":
+        deleteRun($conn, $runId);
+        break;
+    case "deleteUser":
+        deleteUser($conn, $userID);
+        break;
+    case "insertRun":
+        insertRun($conn, $runId, $userID, $averageSpeed, $distance, $date, $time);
+        break;
+    case "updateDistance":
+        updateDistance($conn);
+        break;
+    case "updateSpeed":
+        updateSpeed($conn);
+        break;
+    default:
+        echo "No query executed.";
+        break;
 }
 
 //Disconnect
