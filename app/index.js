@@ -12,8 +12,8 @@ const StartPage = () => {
   const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
   const { username, setUsername, password, setPassword } = useContext(GlobalContext); // use context just means it is shared across all files
   const [mode, setMode] = useState("Login");
-  const [inputUsername, setInputUsername] = useState("");
-  const [inputPassword, setInputPassword] = useState("");
+  let [inputUsername, setInputUsername] = useState("");
+  let [inputPassword, setInputPassword] = useState("");
 
   const handleLogin = () => {
     // do login database operations
@@ -21,14 +21,27 @@ const StartPage = () => {
   };
 
   const handleSignup = () => {
+    console.log(username, password);
     // do signup database operations
+    fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: `username=${encodeURIComponent(inputUsername)}&password=${encodeURIComponent(inputPassword)}&action=signup`
+    })
+        .then(r => r.text())
+        .then(data => console.log(data));
+    inputUsername = "";
+    inputPassword = "";
     router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
   }
 
-  const buttonPress = () => {
+  const buttonPress = async () => {
     setUsername(inputUsername);
     setPassword(inputPassword);
     mode === "Login" ? handleLogin() : handleSignup(); // if mode is login then login otherwise signup
+
   }
 
   const modeSwitch = () => {

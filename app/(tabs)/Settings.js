@@ -7,9 +7,9 @@ import { router } from 'expo-router';
 const Settings = () => {
     const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername } = useContext(GlobalContext);
 
-    const logout = () => {
+    const logout = async () => {
         console.log('logout');
-        setUsername(""); // if logout button is pressed set async stored username to ""  (this is just the cached username, database will be used to store usernames)
+        await setUsername(""); // if logout button is pressed set async stored username to ""  (this is just the cached username, database will be used to store usernames)
         router.replace('/');
     }
 
