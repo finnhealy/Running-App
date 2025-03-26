@@ -17,6 +17,7 @@ if ($conn->connect_error){
 
 $action = safePost($conn, "action");
 // For the person Database
+$userID = safePost($conn, "userID");
 $averageSpeed = safePost($conn, "averageSpeed");
 $lifetimeDistance = safePost($conn, "lifeDist");
 $username = safePost($conn, "username");
@@ -29,15 +30,15 @@ $distance = safePost($conn, "distance");
 $date = safePost($conn, "date");
 $time = safePost($conn, "time");
 
-function insertRun($conn, $username, $avgSpeed, $distance, $date, $time){
-    $sql = "INSERT INTO run (username, avgSpeed, distance, date, time)
-                VALUES (?, ?, ?, ?, ?);";
+function insertRun($conn, $runId, $userID, $avgSpeed, $distance, $date, $time){
+    $sql = "INSERT INTO run (runId, UserID, avgSpeed, distance, date, time)
+                VALUES (?, ?, ?, ?, ?, ?);";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("sddss", $username, $avgSpeed, $distance, $date, $time);
+    $stmt->bind_param("iiddss", $runId, $userID, $avgSpeed, $distance, $date, $time);
     if ($stmt->execute()) {
-        echo "True";
+        echo "New run created successfully";
     } else {
-        echo "False";
+        echo "Error: " . $stmt->error;
     }
     $stmt->close();
 }
@@ -67,14 +68,14 @@ function deleteRun($conn, $runId){
     $stmt->close();
 }
 
-function deleteUser($conn, $username){
-    $sql = "DELETE FROM person WHERE username = ?;";
+function deleteUser($conn, $userID){
+    $sql = "DELETE FROM person WHERE userID = ?;";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $username);
+    $stmt->bind_param("i", $userID);
     if($stmt->execute()){
-        echo "True";
+        echo "User deleted successfully";
     } else {
-        echo "False";
+        echo "Error: " . $stmt->error;
     }
     $stmt->close();
 }
@@ -100,32 +101,32 @@ function updateSpeed($conn){
     //query for updating average speed in person after each run
     $sql = "UPDATE person p
     JOIN (
-        SELECT username, ROUND((SUM(distance) / SUM(time)) * 3.6, 2) AS avg_speed
+        SELECT UserID, ROUND((SUM(distance) / SUM(time)) * 3.6, 2) AS avg_speed
         FROM run
-        GROUP BY username
-    ) r ON p.username = r.username
+        GROUP BY UserID
+    ) r ON p.UserID = r.UserID
     SET p.averageSpeed = r.avg_speed;";
     $result = $conn->query($sql);
     if ($result->num_rows > 0) {
-        echo "True";
+        echo "Speed updated successfully";
     } else {
-        echo "False";
+        echo "Error: " . $sql . "<br>" . $conn->error;
     }
 }
 
 function updateDistance($conn){
     //query for updating lifetime distance after each run
     $sql = "UPDATE person p 
-    JOIN (SELECT username, SUM(distance) AS dist 
+    JOIN (SELECT UserID, SUM(distance) AS dist 
           FROM run 
-          GROUP BY username
-    ) r ON p.username = r.username
+          GROUP BY UserID
+    ) r ON p.UserID = r.UserID 
     SET p.lifetimeDistance = r.dist;";
     $result = $conn->query($sql);
     if ($result->num_rows > 0) {
-        echo "True";
+        echo "Distance updated successfully";
     } else {
-        echo "False";
+        echo "Error: " . $sql . "<br>" . $conn->error;
     }
 }
 
@@ -140,10 +141,10 @@ switch($action){
         deleteRun($conn, $runId);
         break;
     case "deleteUser":
-        deleteUser($conn, $username);
+        deleteUser($conn, $userID);
         break;
     case "insertRun":
-        insertRun($conn, $runId, $username, $averageSpeed, $distance, $date, $time);
+        insertRun($conn, $runId, $userID, $averageSpeed, $distance, $date, $time);
         break;
     case "updateDistance":
         updateDistance($conn);
