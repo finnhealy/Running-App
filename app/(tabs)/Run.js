@@ -223,7 +223,7 @@ const Run = () => {
     return (
 
         <View style={styles.container}>
-            <Text>{username}'s Running</Text>
+            <Text>{username}'s Running</Text> // not visible at top
             <SafeAreaView style={styles.safeArea}>
                 <View style={styles.header}>
                     <Text style={styles.text}>Fitness App</Text>
@@ -276,6 +276,7 @@ const styles = StyleSheet.create({
     },
 
     container: {
+        // marginTop: 30,  username wont load and not visible at top
         flex: 1,
         backgroundColor: '#fff',
         alignItems: 'center',
