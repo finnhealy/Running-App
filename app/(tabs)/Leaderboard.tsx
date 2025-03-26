@@ -1,5 +1,6 @@
 import { View, Text, Animated, StyleSheet, SafeAreaView, Dimensions, TouchableOpacity, Image, ScrollView } from 'react-native';
 import React, { useRef, useEffect, useState } from "react";
+import { getLeaderBoard } from '../tables/allTable';
 
 /* Used for scaling image */
 const { width } = Dimensions.get("window");
@@ -10,8 +11,8 @@ const ProgressBar = ({ progress }) => {
 
     useEffect(() => {
         Animated.timing(animatedWidth, {
-            toValue: progress, // Progress value (0 to 100)
-            duration: 1000,  // Smooth animation duration
+            toValue: progress, // % of weekly goal
+            duration: 1000,  // slows on load
             useNativeDriver: false,
         }).start();
     }, [progress]);
@@ -29,7 +30,18 @@ const ProgressBar = ({ progress }) => {
 };
 
 const LeaderboardScreen = ({ navigation }) => {
-    const [progress, setProgress] = useState(0);
+    const [progress, setProgress] = useState(40);
+    const [data, setData] = useState([]);
+    const [loaded, setLoaded] = useState(false);
+
+    // load data before opening tables, dont have to wait for load
+    useEffect(() => {
+        getLeaderBoard(setData, setLoaded, "week");
+    }, []);
+    useEffect(() => {
+        getLeaderBoard(setData, setLoaded, "allTime");
+    }, []);
+
 
     return (
         <SafeAreaView style={styles.app}>
