@@ -44,16 +44,25 @@ function insertRun($conn, $runId, $userID, $avgSpeed, $distance, $date, $time){
 }
 
 function signup($conn, $username, $password){
-    $sql = "INSERT INTO person (username, averageSpeed, lifetimeDistance, password)
+    $name = "SELECT * FROM person WHERE username = ?";
+    $stmt = $conn->prepare($name);
+    $stmt->bind_param("s", $username);
+    $result = $stmt->execute();
+    if($result->num_rows == 0){
+        $sql = "INSERT INTO person (username, averageSpeed, lifetimeDistance, password)
                 VALUES (?, 0, 0, ?);";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ss", $username, $password);
-    if ($stmt->execute()) {
-        echo "New user created successfully";
+        $stmt2 = $conn->prepare($sql);
+        $stmt2->bind_param("ss", $username, $password);
+        if ($stmt2->execute()) {
+            echo "New user created successfully";
+        } else {
+            echo "Error: " . $stmt->error;
+        }
     } else {
-        echo "Error: " . $stmt->error;
+        echo "Username already exists.";
     }
     $stmt->close();
+    $stmt2->close();
 }
 
 function deleteRun($conn, $runId){
