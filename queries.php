@@ -17,20 +17,18 @@ $action = $_POST['action'];
 
 function leaderBoard($conn){
     $sql = "SELECT 
-                    p.UserID,
                     p.username,
                     p.lifetimeDistance,
                     p.averageSpeed,
-                    (SELECT MAX(distance) FROM run WHERE run.UserID = p.UserID) AS longestRun
+                    (SELECT MAX(distance) FROM run WHERE run.username = p.username) AS longestRun
                 FROM person p
-                JOIN run r ON p.UserID = r.UserID
-                GROUP BY p.UserID, p.username, p.lifetimeDistance, p.averageSpeed;";
+                JOIN run r ON p.username = r.username
+                GROUP BY p.username, p.lifetimeDistance, p.averageSpeed;";
     $result = $conn->query($sql);
     if($result->num_rows > 0){
         $leaderboard = [];
         while($row = $result->fetch_assoc()){
             $leaderboard[] = [
-                "UserID" => $row["UserID"],
                 "username" => $row["username"],
                 "lifetimeDistance" => $row["lifetimeDistance"],
                 "averageSpeed" => $row["averageSpeed"],
@@ -45,21 +43,19 @@ function leaderBoard($conn){
 
 function leaderBoardWeek($conn){
     $sql = "SELECT 
-                    p.UserID,
                     p.username,
                     SUM(r.distance) AS distanceWeek,
                     MAX(r.distance) AS LongestRunWeek,
                     ROUND(((SUM(r.distance) / SUM(r.time)) * 3.6), 2) AS AverageSpeedWeek
                 FROM person p
-                JOIN run r ON p.UserID = r.UserID
+                JOIN run r ON p.username = r.username
                 WHERE YEARWEEK(r.date, 1) = YEARWEEK(CURDATE(), 1)
-                GROUP BY p.UserID, p.username;";
+                GROUP BY p.username;";
     $result = $conn->query($sql);
     if($result->num_rows > 0){
         $leaderboard = [];
         while($row = $result->fetch_assoc()){
             $leaderboard[] = [
-                "UserID" => $row["UserID"],
                 "username" => $row["username"],
                 "distanceWeek" => $row["distanceWeek"],
                 "longestRunWeek" => $row["LongestRunWeek"],
@@ -77,8 +73,6 @@ if($action == "week"){
 } else if($action == "allTime"){
     echo leaderBoard($conn);
 }
-
-
 
 //Disconnect
 $conn->close();
