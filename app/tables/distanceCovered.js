@@ -2,19 +2,30 @@ import { View, Text, StyleSheet } from 'react-native';
 import React, { useState, useEffect } from 'react';
 
 const distanceCoveredTable = () => {
-    const [leaderboardData, setLeaderboardData] = useState([]);
-    const [loaded, setLoaded] = useState(false);
+    const [data, setData] = useState([]); // Stores leaderboard data
+    const [loaded, setLoaded] = useState(false); // Tracks loading state
+
+    const getLeaderBoard = async () => {
+        try {
+            const response = await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/queries.php',
+                {
+                    method : 'POST',
+                    headers: {
+                        'Content-Type' : 'application/x-www-form-urlencoded',
+                    },
+                    body : `action=allTime`
+                });
+            const json = await response.json();
+            console.log(json);
+            setData(json); // Store data
+            setLoaded(true); // Mark as loaded
+        } catch (error) {
+            console.error(error);
+        }
+    };
 
     useEffect(() => {
-        fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/queries.php')
-            .then((response) => response.json())
-            .then((data) => {
-                setLeaderboardData(data);
-                setLoaded(true);
-            })
-            .catch((error) => {
-                console.error(error);
-            });
+        getLeaderBoard();
     }, []);
 
     return (
@@ -38,21 +49,25 @@ const distanceCoveredTable = () => {
                 {!loaded ? (
                     <Text>Loading...</Text>
                 ) : (
-                    [...leaderboardData]
-                        .sort((a, b) => b.lifetimeDistance - a.lifetimeDistance)
-                        .map((data, index) => (
-                            <View key={index} style={styles.tableData}>
-                                <View style={{ width: '25%' }}>
-                                    <Text style={styles.valuesT}>{index + 1}</Text>
+                    Array.isArray(data) ? (
+                        data
+                            .sort((a, b) => b.lifetimeDistance - a.lifetimeDistance)
+                            .map((item, index) => (
+                                <View key={index} style={styles.tableData}>
+                                    <View style={{ width: '25%' }}>
+                                        <Text style={styles.valuesT}>{index + 1}</Text>
+                                    </View>
+                                    <View style={{ width: '40%' }}>
+                                        <Text style={styles.valuesT}>{item.username}</Text>
+                                    </View>
+                                    <View style={{ width: '35%' }}>
+                                        <Text style={styles.valuesT}>{item.lifetimeDistance}</Text>
+                                    </View>
                                 </View>
-                                <View style={{ width: '40%' }}>
-                                    <Text style={styles.valuesT}>{data.username}</Text>
-                                </View>
-                                <View style={{ width: '35%' }}>
-                                    <Text style={styles.valuesT}>{data.lifetimeDistance}</Text>
-                                </View>
-                            </View>
-                        ))
+                            ))
+                    ) : (
+                        <Text>Error loading data</Text>
+                    )
                 )}
 
             </View>

@@ -7,8 +7,16 @@ const LongestRunTWTable = () => {
 
     const getLeaderBoard = async () => {
         try {
-            const response = await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/queries.php');
+            const response = await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/queries.php',
+                {
+                    method : 'POST',
+                    headers: {
+                        'Content-Type' : 'application/x-www-form-urlencoded',
+                    },
+                    body : `action=week`
+                });
             const json = await response.json();
+            console.log(json);
             setData(json); // Store data
             setLoaded(true); // Mark as loaded
         } catch (error) {

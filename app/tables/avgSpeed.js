@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import React, { useState, useEffect } from 'react';
+import globalStyles from './allTable';
 
 const fastestRunner = () => {
     const [data, setData] = useState([]); // Stores leaderboard data
@@ -7,8 +8,16 @@ const fastestRunner = () => {
 
     const getLeaderBoard = async () => {
         try {
-            const response = await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/queries.php');
+            const response = await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/queries.php',
+                {
+                    method : 'POST',
+                    headers: {
+                        'Content-Type' : 'application/x-www-form-urlencoded',
+                    },
+                    body : `action=allTime`
+                });
             const json = await response.json();
+            console.log(json);
             setData(json); // Store data
             setLoaded(true); // Mark as loaded
         } catch (error) {
@@ -21,7 +30,7 @@ const fastestRunner = () => {
     }, []);
 
     return (
-        <View style={styles.wrapper}>
+        <View style={globalStyles.wrapper}>
             <Text style={styles.title}>Fastest Feet</Text>
             <View style={styles.table}>
                 {/* Table Head */}
@@ -41,22 +50,27 @@ const fastestRunner = () => {
                 {!loaded ? (
                     <Text>Loading...</Text>
                 ) : (
-                    [...data]
-                        .sort((a, b) => b.averageSpeed - a.averageSpeed)
-                        .map((item, index) => (
-                            <View key={index} style={styles.tableData}>
-                                <View style={{ width: '25%' }}>
-                                    <Text style={styles.valuesT}>{index + 1}</Text>
+                    Array.isArray(data) ? (
+                        data
+                            .sort((a, b) => b.averageSpeed - a.averageSpeed)
+                            .map((item, index) => (
+                                <View key={index} style={styles.tableData}>
+                                    <View style={{ width: '25%' }}>
+                                        <Text style={styles.valuesT}>{index + 1}</Text>
+                                    </View>
+                                    <View style={{ width: '40%' }}>
+                                        <Text style={styles.valuesT}>{item.username}</Text>
+                                    </View>
+                                    <View style={{ width: '35%' }}>
+                                        <Text style={styles.valuesT}>{item.averageSpeed}</Text>
+                                    </View>
                                 </View>
-                                <View style={{ width: '40%' }}>
-                                    <Text style={styles.valuesT}>{item.username}</Text>
-                                </View>
-                                <View style={{ width: '35%' }}>
-                                    <Text style={styles.valuesT}>{item.averageSpeed}</Text>
-                                </View>
-                            </View>
-                        ))
+                            ))
+                    ) : (
+                        <Text>Error loading data</Text>
+                    )
                 )}
+
             </View>
         </View>
     );

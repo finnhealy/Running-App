@@ -78,6 +78,8 @@ if($action == "week"){
     echo leaderBoard($conn);
 }
 
+
+
 //Disconnect
 $conn->close();
 
