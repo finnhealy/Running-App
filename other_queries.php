@@ -143,7 +143,7 @@ switch($action){
         deleteUser($conn, $username);
         break;
     case "insertRun":
-        insertRun($conn, $runId, $username, $averageSpeed, $distance, $date, $time);
+        insertRun($conn, $username, $averageSpeed, $distance, $date, $time);
         break;
     case "updateDistance":
         updateDistance($conn);
