@@ -93,6 +93,7 @@ const Run = () => {
 
 
     const startTracking = async () => { // called when the user initiates tracking
+        setRouteCoordinates([]); // this will clear the tracked route
         setTime(0);
         setStepCount(0); // resetting of values from last run
         setDistanceCovered(0);
@@ -160,7 +161,6 @@ const Run = () => {
         lastLatitude.current = null;
         clearInterval(intervalRef.current); // stop tracking time
         intervalRef.current = null;
-        setRouteCoordinates([]); // this will clear the tracked route
 
     };
 
