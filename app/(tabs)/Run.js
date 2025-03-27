@@ -212,7 +212,7 @@ const Run = () => {
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: `username=${encodeURIComponent(username)}&avgSpeed=${encodeURIComponent(avgSpeed)}&date=${encodeURIComponent(date)}&distance=${encodeURIComponent(distanceCovered)}&time=${encodeURIComponent(time)}&action=insertrun`
+            body: `username=${encodeURIComponent(username)}&avgSpeed=${encodeURIComponent(avgSpeed)}&date=${encodeURIComponent(date)}&distance=${encodeURIComponent(distanceCovered)}&time=${encodeURIComponent(time)}&action=insertRun`
         })
             .then(r => r.text())
             .then(data =>{
