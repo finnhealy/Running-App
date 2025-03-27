@@ -1,4 +1,4 @@
-import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity, DevSettings, TextInput} from 'react-native'
+import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity, DevSettings, TextInput, Alert} from 'react-native'
 import React, {useContext, useEffect, useState} from 'react'
 import ToggleSwitch from 'toggle-switch-react-native'
 import {GlobalContext, GlobalProvider} from "../GlobalContext";
@@ -7,6 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Settings = () => {
     const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername, username, setUsernameState, weeklyGoal, setWeeklyGoal} = useContext(GlobalContext);
+    const [WeeklyGoalInput, SetWeeklyGoalInput] = useState(weeklyGoal); // keeps
 
     const logout = async () => {
         console.log('logout');
@@ -18,7 +19,10 @@ const Settings = () => {
         DevSettings.reload();
     };
 
-
+    const StringToNumber = (string) => {
+        if(parseInt(string) <= 0 || isNaN(parseInt(string)) || parseInt(string) > 500) return false;
+        return parseInt(string);
+    }
 
 
 
@@ -69,8 +73,16 @@ const Settings = () => {
             <TextInput
                 style={styles.input}
                 placeholder="Weekly Goal"
-                value={weeklyGoal}
-                onChangeText={setWeeklyGoal}
+                value={WeeklyGoalInput}
+                onChangeText={(input) => SetWeeklyGoalInput(input)}
+                onEndEditing={({ nativeEvent }) => {
+                    const input = nativeEvent.text;
+                    if (StringToNumber(input)) {
+                        setWeeklyGoal(input);
+                    } else {
+                        Alert.alert("Weekly goal must be a number between 1 and 500.");
+                    }
+                }}
                 placeholderTextColor="#888"
             />
 
