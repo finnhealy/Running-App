@@ -69,7 +69,7 @@ export default Home;
 const initiateShare = async (distance, time, date, avgSpeed) => {
     try{
         const result = await Share.share({
-            message : `Check out my run! I ran ${distance/10000}KM in a time of ${formatTime(time)} on ${date} at an average speed of ${avgSpeed}KM/H`,
+            message : `Check out my run! I ran ${distance/10000}KM in a time of ${formatTime(time)} on ${date} giving me an average speed of ${avgSpeed}KM/H`,
             title : 'My run summary'
         })
     }catch(error){
@@ -119,13 +119,20 @@ const styles = StyleSheet.create({
         padding : 20,
         marginHorizontal: 10,
         marginVertical : 10,
-        borderRadius : 10,
+        borderRadius : 15,
         backgroundColor : "#f5f5f5",
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
     },
     Text : {
         color: "dodgerblue",
         fontSize: 12,
         fontWeight: "bold",
+        marginTop:3,
+        marginBottom :3,
     },
     container : {
         marginTop:30,

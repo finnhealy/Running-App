@@ -11,6 +11,7 @@ export const GlobalProvider = ({ children }) => {
     const [username, setUsernameState] = useState("");
     const [password, setPassword] = useState("");
     const [lightDarkMode, setLightDarkModeState] = useState("Light");
+    const [weeklyGoal, setWeeklyGoalState] = useState("10"); // initial goal of 10km a week
 
     const setUnits = async (units) => { // these are setters to be accessed from other files
         try { // they effectively set the state variables and also store in aysncStorage ( reacts version of local storage)
@@ -20,6 +21,16 @@ export const GlobalProvider = ({ children }) => {
             console.log("Error saving units:", e);
         }
     };
+
+    const setWeeklyGoal = async (goal) => {
+        console.log("weekly goal has been set to" + username);
+        try {
+            setWeeklyGoalState(goal);
+            await AsyncStorage.setItem('weeklygoal', goal);
+        } catch (e) {
+            console.log("Error saving username:", e);
+        }
+    }
 
     const setUsername = async (username) => {
         console.log("username has been set to" + username);
@@ -61,10 +72,13 @@ export const GlobalProvider = ({ children }) => {
                 const username = await AsyncStorage.getItem("username");
                 const lightDarkMode = await AsyncStorage.getItem("lightDarkMode");
                 const notifications = await AsyncStorage.getItem("notifications");
+                const weeklygoal = await AsyncStorage.getItem("weeklygoal");
+
                 if(units) setUnitsState(units);
                 if(username)setUsernameState(username);
                 if(lightDarkMode)setLightDarkModeState(lightDarkMode);
                 if(notifications)setNotificationsState(notifications);
+                if(weeklygoal)setWeeklyGoalState(weeklygoal);
             } catch (e) {
                 console.log("Error loading units:", e);
             }
@@ -73,7 +87,7 @@ export const GlobalProvider = ({ children }) => {
     }, []);
 
     return (
-        <GlobalContext.Provider value={{ Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username, setUsername, setUsernameState,  password, setPassword, lightDarkMode, setLightDarkMode}}>
+        <GlobalContext.Provider value={{ Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username, setUsername, setUsernameState,  password, setPassword, lightDarkMode, setLightDarkMode, weeklyGoal, setWeeklyGoal}}>
             {children}
         </GlobalContext.Provider>
     );

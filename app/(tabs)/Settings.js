@@ -1,4 +1,4 @@
-import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity, DevSettings} from 'react-native'
+import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity, DevSettings, TextInput} from 'react-native'
 import React, {useContext, useEffect, useState} from 'react'
 import ToggleSwitch from 'toggle-switch-react-native'
 import {GlobalContext, GlobalProvider} from "../GlobalContext";
@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Settings = () => {
-    const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername, username, setUsernameState} = useContext(GlobalContext);
+    const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername, username, setUsernameState, weeklyGoal, setWeeklyGoal} = useContext(GlobalContext);
 
     const logout = async () => {
         console.log('logout');
@@ -64,6 +64,15 @@ const Settings = () => {
                 />
                 <Text>Notifications Off</Text>
             </View>
+
+            <Text>Weekly Goal</Text>
+            <TextInput
+                style={styles.input}
+                placeholder="Weekly Goal"
+                value={weeklyGoal}
+                onChangeText={setWeeklyGoal}
+                placeholderTextColor="#888"
+            />
 
             <TouchableOpacity id="Logout" style={styles.logoutButton} onPress={logout}>
                 <Text style={styles.buttonText}>Logout</Text>
@@ -140,7 +149,16 @@ const styles = StyleSheet.create({
             alignItems: "center",
             borderRadius: 15, // Round button if wanted
             backgroundColor: "#0b5edc", // navy-ish
-        }
+        },
+    input: {
+        height:50,
+        padding:5,
+        backgroundColor: "lightgrey",
+        borderRadius: 15,
+        marginBottom:20,
+        width:60,
+        color:'black',
+    }
 
 
 });
