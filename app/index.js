@@ -66,12 +66,19 @@ const StartPage = () => {
       body: `username=${encodeURIComponent(inputUsername)}&password=${encodeURIComponent(inputPassword)}&action=signup`
     })
         .then(r => r.text())
-        .then(data => console.log(data));
-    setUsername(inputUsername)
-    setPassword(inputPassword)
-    inputUsername = "";
-    inputPassword = "";
-    router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
+        .then(data => {
+        if(data === "True"){
+          setUsername(inputUsername)
+          setPassword(inputPassword)
+          inputUsername = "";
+          inputPassword = "";
+          router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
+        }else{
+          console.log("signup request returned " + data);
+          invalidLoginRequest();
+        }
+        });
+
   }
 
   const buttonPress = async () => {

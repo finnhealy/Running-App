@@ -5,8 +5,10 @@ import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
 import {GlobalContext} from "../GlobalContext";
 import MapView, {Polyline, Marker} from 'react-native-maps';
+import {router} from "expo-router";
 
 const { width } = Dimensions.get("window");
+
 const imgWidth = width * 0.75;
 const imgHeight = imgWidth * (5/6);
 
@@ -117,26 +119,27 @@ const Run = () => {
         if (position.coords.accuracy < 70){ // if accuracy is terrible, throw this reading away
             if (lastLongitude.current !== null && lastLatitude.current !== null) { // if we have no last coordinates, such as when this is first called, throw it away and set the last coordinates
                 console.log("distance being gathered");
-                {/* Code below sets the routecoordinates to what they were, plus the new coordinates. cant just add to the list as its immutable*/}
-                setRouteCoordinates((prevCoords) => [
-                    ...prevCoords,
-                    {
-                        latitude: position.coords.latitude,
-                        longitude: position.coords.longitude,
+                // Code below sets the routecoordinates to what they were, plus the new coordinates. cant just add to the list as its immutable
+                    setRouteCoordinates((prevCoords) => [
+                        ...prevCoords,
+                        {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude,
+                        }
+                    ]);
+                    let distance = getDistance(lastLatitude.current, lastLongitude.current, position.coords.latitude, position.coords.longitude);
+                    if ((stepCountRef.current - lastStepCount.current) > distance * 0.5) { // if location update says 30m , at least 15 steps must be required
+                        setDistanceCovered((prevDistance) => prevDistance + distance); // increments the distance covered
+                        lastLongitude.current = position.coords.longitude; // sets the new last long.lat coordinates for the next call
+                        lastLatitude.current = position.coords.latitude;
+                        lastStepCount.current = stepCountRef.current;
+                    } else {
+                        console.log("stepcount shows " + stepCount);
+                        console.log("last steps is " + lastStepCount.current);
+                        console.log("distance calculation ignored, steps were " + (stepCountRef.current - lastStepCount.current) + "distance was " + distance);
                     }
-                ]);
-                let distance = getDistance(lastLatitude.current, lastLongitude.current, position.coords.latitude, position.coords.longitude);
-                if (( stepCountRef.current - lastStepCount.current) > distance * 0.5){ // if location update says 30m , at least 15 steps must be required
-                    setDistanceCovered((prevDistance) => prevDistance + distance); // increments the distance covered
-                    lastLongitude.current = position.coords.longitude; // sets the new last long.lat coordinates for the next call
-                    lastLatitude.current = position.coords.latitude;
-                    lastStepCount.current = stepCountRef.current;
-                }else{
-                    console.log("stepcount shows " + stepCount);
-                    console.log("last steps is " + lastStepCount.current);
-                    console.log("distance calculation ignored, steps were " + (stepCountRef.current - lastStepCount.current) + "distance was " + distance);
                 }
-            }else{
+            else{
                 lastLongitude.current = position.coords.longitude;
                 lastLatitude.current = position.coords.latitude;
                 console.log("distance calculation ignored, last lat and long were null");
@@ -195,20 +198,45 @@ const Run = () => {
         return distance * 1000;
     };
 
+    function saveRun(){
+        // r usenrame, avg speed, distance, date, time
+        let avgSpeed = distanceCovered / time * 3.6; // multiply by 3.6 to go from m/s to km/h
+        let date = new Date();
+        date.toISOString().split('T')[0];
+        fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `username=${encodeURIComponent(username)}&avgSpeed=${encodeURIComponent(avgSpeed)}&date=${encodeURIComponent(date)}&distance=${encodeURIComponent(distanceCovered)}&time=${encodeURIComponent(time)}&action=insertrun`
+        })
+            .then(r => r.text())
+            .then(data =>{
+                console.log(data);
+                if(data === "True"){
+                    Alert.alert("Run saved successfully");
+                }else{
+                    Alert.alert("Error saving run. Please try again.")
+                }
+            });
+
+    };
+
+
 
 
 
     function getAveragePace() {
         // we have time in seconds
         // we have distance in m
-        let minsPace = 0
-        let secsPace = 0
-        let distance = 0
+        let minsPace = 0;
+        let secsPace = 0;
+        let distance = 0;
         if (Units == "miles"){
-            distance = distanceCovered / 1609
+            distance = distanceCovered / 1609;
         }
         if (Units == "km"){
-            distance = distanceCovered / 1000
+            distance = distanceCovered / 1000;
         }
         let timeInMins = time / 60;
         if (distance < 0.01){
@@ -232,7 +260,6 @@ const Run = () => {
     return (
 
         <View style={styles.container}>
-            <Text>{username}'s Running</Text> // not visible at top
             <SafeAreaView style={styles.safeArea}>
                 <View style={styles.header}>
                     <Text style={styles.text}>Fitness App</Text>
@@ -267,6 +294,9 @@ const Run = () => {
                             <Text style={styles.buttonText}>Stop</Text>
                         </TouchableOpacity>
                     )}
+                    <TouchableOpacity id="saveButton" style={styles.startStopButton} onPress={saveRun}>
+                        <Text style={styles.buttonText}>Save</Text>
+                    </TouchableOpacity>
                 </View>
 
                 <View style={styles.row}>
@@ -292,7 +322,6 @@ const styles = StyleSheet.create({
     },
 
     container: {
-        // marginTop: 30,  username wont load and not visible at top
         flex: 1,
         backgroundColor: '#fff',
         alignItems: 'center',
@@ -314,6 +343,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         fontSize: 24,
         fontWeight: "bold",
+        gap: 10,
     },
 
     row: {
@@ -349,8 +379,8 @@ const styles = StyleSheet.create({
         backgroundColor: "#0b5edc", // navy-ish
     },
     mapStyle: {
-        width: 300,
-        height:363,
+        width: imgWidth,
+        height: imgHeight,
         opacity: 10,
         borderRadius: 15,
         marginTop: 15,

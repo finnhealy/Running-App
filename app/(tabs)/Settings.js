@@ -1,4 +1,4 @@
-import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity} from 'react-native'
+import {View, Text, SafeAreaView, StyleSheet, TouchableOpacity, DevSettings} from 'react-native'
 import React, {useContext, useEffect, useState} from 'react'
 import ToggleSwitch from 'toggle-switch-react-native'
 import {GlobalContext, GlobalProvider} from "../GlobalContext";
@@ -15,9 +15,7 @@ const Settings = () => {
         console.log(username);
         const allKeys = await AsyncStorage.getAllKeys();
         console.log("All keys after clearing:", allKeys);
-        setTimeout(() => {
-            router.replace('/');
-        }, 100);
+        DevSettings.reload();
     };
 
 
