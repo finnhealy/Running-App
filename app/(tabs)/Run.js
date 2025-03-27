@@ -199,6 +199,10 @@ const Run = () => {
     };
 
     function saveRun(){
+        if(tracking){
+            Alert.alert("Please stop your run first");
+            return;
+        }
         // r usenrame, avg speed, distance, date, time
         let avgSpeed = distanceCovered / time * 3.6; // multiply by 3.6 to go from m/s to km/h
         let date = new Date();
