@@ -160,6 +160,7 @@ const Run = () => {
         lastLatitude.current = null;
         clearInterval(intervalRef.current); // stop tracking time
         intervalRef.current = null;
+        setRouteCoordinates([]); // this will clear the tracked route
 
     };
 
@@ -271,6 +272,7 @@ const Run = () => {
                 <MapView
                     style={styles.mapStyle}
                     showsUserLocation={true} // generates marker
+                    followsUserLocation={tracking} // tracks the user once run has started
                     initialRegion={location ? { // Use location or if none just show the map (if location then {} else : null)
                         latitude: location.coords.latitude,
                         longitude: location.coords.longitude,
