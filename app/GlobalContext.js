@@ -22,10 +22,13 @@ export const GlobalProvider = ({ children }) => {
     };
 
     const setUsername = async (username) => {
-        console.log(username);
+        console.log("username has been set to" + username);
         try {
-            setUsernameState(username);
-            await AsyncStorage.setItem('username', username);
+            if(username){
+                setUsernameState(username);
+                await AsyncStorage.setItem('username', username);
+            }
+
         } catch (e) {
             console.log("Error saving username:", e);
         }

@@ -4,7 +4,7 @@ import React, {useRef, useState, useEffect, useContext} from 'react';
 import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
 import {GlobalContext} from "../GlobalContext";
-import MapView from 'react-native-maps';
+import MapView, {Polyline, Marker} from 'react-native-maps';
 
 const { width } = Dimensions.get("window");
 const imgWidth = width * 0.75;
@@ -13,6 +13,7 @@ const imgHeight = imgWidth * (5/6);
 const Run = () => {
     const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
     // use state reloads the ui when changed, use ref doesn't.
+    const [routeCoordinates, setRouteCoordinates] = useState([]); // keeps
     const [tracking, setTracking] = useState(false); // keeps track of wether user has initiated tracking. used for distance, time, steps and displaying of appropiate buttons
     const [stepCount, setStepCount] = useState(0); // used to track user step count
     const [startStepCount, setStartStepCount] = useState(0); // used to store the number of starting steps when tracking is initiated so we can display the increase
@@ -116,6 +117,14 @@ const Run = () => {
         if (position.coords.accuracy < 70){ // if accuracy is terrible, throw this reading away
             if (lastLongitude.current !== null && lastLatitude.current !== null) { // if we have no last coordinates, such as when this is first called, throw it away and set the last coordinates
                 console.log("distance being gathered");
+                {/* Code below sets the routecoordinates to what they were, plus the new coordinates. cant just add to the list as its immutable*/}
+                setRouteCoordinates((prevCoords) => [
+                    ...prevCoords,
+                    {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                    }
+                ]);
                 let distance = getDistance(lastLatitude.current, lastLongitude.current, position.coords.latitude, position.coords.longitude);
                 if (( stepCountRef.current - lastStepCount.current) > distance * 0.5){ // if location update says 30m , at least 15 steps must be required
                     setDistanceCovered((prevDistance) => prevDistance + distance); // increments the distance covered
@@ -237,7 +246,14 @@ const Run = () => {
                         latitudeDelta: 0.012, //These are for zooming in and out, these are most commonly used defualt values
                         longitudeDelta: 0.011,
                     } : null}
-                />
+
+                >
+                    <Polyline
+                        coordinates={routeCoordinates}
+                        strokeColor="#007bff"
+                        strokeWidth={4}
+                    />
+                </MapView>
 
                 <View style={styles.middle}>
                     {!tracking && ( // if tracking is true, rest of the statemenet isn't evaluated so button won't display

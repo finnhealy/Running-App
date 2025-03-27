@@ -1,6 +1,6 @@
 import {Redirect, router} from 'expo-router';
-import React, {useContext, useState} from 'react';
-import {TouchableOpacity, Text, StyleSheet, SafeAreaView, TextInput} from 'react-native';
+import React, {useContext, useRef, useState} from 'react';
+import {TouchableOpacity, Text, StyleSheet, SafeAreaView, TextInput, Animated} from 'react-native';
 import {GlobalContext} from "./GlobalContext";
 
 /* This page uses the mode variable to keep track of wether the state is login or signup
@@ -9,26 +9,74 @@ So only one button is used and limited text, with their function and display cha
  */
 
 const StartPage = () => {
+  const shakeAnimation = useRef(new Animated.Value(0)).current;  // useRef ensures animation not reset across renders and 0 means theres no horizontal shift at this point
   const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
-  const { username, setUsername, password, setPassword } = useContext(GlobalContext); // use context just means it is shared across all files
+  const { username, setUsername, password, setPassword} = useContext(GlobalContext); // use context just means it is shared across all files
   const [mode, setMode] = useState("Login");
-  const [inputUsername, setInputUsername] = useState("");
-  const [inputPassword, setInputPassword] = useState("");
+  let [inputUsername, setInputUsername] = useState("");
+  let [inputPassword, setInputPassword] = useState("");
 
   const handleLogin = () => {
     // do login database operations
-    router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
+    fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: `username=${encodeURIComponent(inputUsername)}&password=${encodeURIComponent(inputPassword)}&action=login`
+    })
+        .then(r => r.text())
+        .then(data =>{
+          console.log(data);
+          if(data === "True"){
+            setUsername(inputUsername)
+            setPassword(inputPassword)
+            inputUsername = "";
+            inputPassword = "";
+            router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
+          }else{
+            invalidLoginRequest();
+          }
+        });
+
+  };
+
+  const invalidLoginRequest = () => {
+    shake();
+  }
+
+  const shake = () => {
+    Animated.sequence([
+      Animated.timing(shakeAnimation, { toValue: 10, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnimation, { toValue: -10, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnimation, { toValue: 6, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnimation, { toValue: -6, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnimation, { toValue: 0, duration: 50, useNativeDriver: true }),
+    ]).start(); // when shake is called these animations will run
   };
 
   const handleSignup = () => {
+    console.log(username, password);
     // do signup database operations
+    fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: `username=${encodeURIComponent(inputUsername)}&password=${encodeURIComponent(inputPassword)}&action=signup`
+    })
+        .then(r => r.text())
+        .then(data => console.log(data));
+    setUsername(inputUsername)
+    setPassword(inputPassword)
+    inputUsername = "";
+    inputPassword = "";
     router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
   }
 
-  const buttonPress = () => {
-    setUsername(inputUsername);
-    setPassword(inputPassword);
+  const buttonPress = async () => {
     mode === "Login" ? handleLogin() : handleSignup(); // if mode is login then login otherwise signup
+
   }
 
   const modeSwitch = () => {
@@ -49,9 +97,10 @@ const StartPage = () => {
     setSwitchText("Already have an account? Log in");
 
   }
-  if(username === ""){ // username is loaded from globalcontext page which loads from storage, if its "" display login page
+  if(!username){ // username is loaded from globalcontext page which loads from storage, if its "" display login page
     return (
         <SafeAreaView  style={styles.container}>
+          <Animated.View style={{ transform: [{ translateX: shakeAnimation }] }}>
           <TextInput
               style={styles.input}
               placeholder="Username"
@@ -66,12 +115,14 @@ const StartPage = () => {
               onChangeText={setInputPassword}
               placeholderTextColor="#888"
           />
+          </Animated.View>
           <TouchableOpacity onPress={buttonPress} style={styles.loginButton}><Text style={styles.loginText}>{mode}</Text></TouchableOpacity>
           <TouchableOpacity onPress={modeSwitch}><Text style={styles.switchText}>{switchText}</Text></TouchableOpacity>
 
         </SafeAreaView>
     );
   }else{ // if username is set, transfer user to the app
+    console.log(inputUsername)
     console.log("username is:" + username + ".");
     return <Redirect href="/Home" />;
   }
