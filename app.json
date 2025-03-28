@@ -4,6 +4,7 @@
     "slug": "newApp",
     "scheme": "newapp",
     "version": "1.0.0",
+    "icon": "./app/assets/icon.png",
     "sdkVersion": "52.0.0",
     "platforms": [
       "ios",

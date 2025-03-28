@@ -2,12 +2,50 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Running app</title>
+    <title>Running App</title>
+    <style>
+        body {
+            font-size: 24px;
+            color: dodgerblue;
+            font-family: sans-serif;
+            text-align: center;
+            margin-top: 100px;
+            justify-content:center;
+        }
+        .download-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: dodgerblue;
+            color: white;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            justify-content:center;
+
+
+        }
+
+        div {
+            margin: auto;
+            width: 50%;
+            padding: 10px;
+        }
+
+        .download-button:hover {
+            background-color: #1c70d0;
+        }
+    </style>
 </head>
 <body>
-Click here to download the running app
-<form action="https://expo.dev/artifacts/eas/7SeWuQ9ssDYoY7D9kxFvmg.apk
-">
-    <input type="submit" value="Download" />
-</form></body>
+<div>
+    <p>Welcome to the running app installation page. We have built an app that lets you track your running activity, provide tips to aid your fitness regime, and a weekly and all time leaderboard to help motivate you. This app is customisable from the settings page, and also displays all you runs and lets you delete them from the home page. The app features location tracking using GPS and also uses steps data to increase accuracy.</p>
+    <p>Click below to download the running app:</p>
+    <a class="download-button" href="https://expo.dev/artifacts/eas/7SeWuQ9ssDYoY7D9kxFvmg.apk">
+        Download APK
+    </a>
+
+</div>
+
+</body>
 </html>

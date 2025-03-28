@@ -6,9 +6,8 @@ import * as Location from "expo-location";
 
 
 const Home = () => {
-    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
+    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username, databaseChanged, setDatabaseChanged} = useContext(GlobalContext);
     const [runs, setRuns] = useState([]);
-
 
     const getRuns = async () => {
         const response = await fetch('https://devweb2024.cis.strath.ac.uk/~kkb22156/GetRuns.php', {
@@ -29,25 +28,30 @@ const Home = () => {
         }
     }
 
+    const fetchData = async () => {
+        try {
+            console.log("Home: username is ", username);
+            await getRuns();
+        } catch (error) {
+            console.log("Error getting runs:", error);
+        }
+    };
+
     useEffect(() => {
         if (!username) {
             console.log("Home: waiting for username...");
             return;
         }
-
-        const fetchData = async () => {
-            try {
-                console.log("Home: username is ", username);
-                await getRuns();
-            } catch (error) {
-                console.log("Error getting runs:", error);
-            }
-        };
-
         fetchData();
     }, [username]);
 
-
+    useEffect(() => {
+        console.log("database changed detected re fetching data")
+        if (databaseChanged) {
+            fetchData();
+            setDatabaseChanged(false);
+        }
+    }, [databaseChanged]);
 
     return (
         <SafeAreaView style={styles.page}>
@@ -85,8 +89,34 @@ const Run = ({distance, avgSpeed, date, time, runID}) => {
         setMode,
         NotificationsEnabled,
         setNotifications,
-        username
+        username, setDatabaseChanged
     } = useContext(GlobalContext);
+
+    const initiateTrash = async (runID) => {
+        try{
+            await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `runId=${encodeURIComponent(runID)}&action=deleteRun`
+            })
+                .then(r => r.text())
+                .then(data =>{
+                    console.log(data);
+                    console.log(runID);
+                    if(data === "TrueTrueTrue"){
+                        Alert.alert("Success", "Run deleted successfully");
+                    }else{
+                        Alert.alert("Error", "Error deleting run. Please try again.")
+                    }
+                });
+        }catch(error){
+            console.log(error);
+        }
+        setDatabaseChanged(true);
+    }
+
     if (Units === "miles") {
         distance = (distance / 1609).toFixed(2);
         avgSpeed = (avgSpeed * 1000 / 1609).toFixed(2);
@@ -112,31 +142,10 @@ const Run = ({distance, avgSpeed, date, time, runID}) => {
 
         </View>
     );
+
 }
 
-const initiateTrash = async (runID) => {
-    try{
-        await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            body: `runId=${encodeURIComponent(runID)}&action=deleteRun`
-        })
-            .then(r => r.text())
-            .then(data =>{
-                console.log(data);
-                console.log(runID);
-                if(data === "TrueTrueTrue"){
-                    Alert.alert("Run deleted successfully");
-                }else{
-                    Alert.alert("Error deleting run. Please try again.")
-                }
-            });
-    }catch(error){
-        Alert.alert(error);
-    }
-}
+
 
 
 const formatTime = (totalSeconds) => {

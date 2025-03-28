@@ -1,3 +1,3 @@
 --- xcodebuild: WARNING: Using the first of multiple matching destinations:
-{ platform:iOS Simulator, id:EFD2DFB2-1555-431B-B77B-3FB4CADDA6A5, OS:17.5, name:iPhone 15 Pro }
-{ platform:iOS Simulator, id:EFD2DFB2-1555-431B-B77B-3FB4CADDA6A5, OS:17.5, name:iPhone 15 Pro }
+{ platform:iOS Simulator, id:63D3F941-BD78-4CEE-8BE0-00ED2C2DE3F3, OS:18.3.1, name:iPhone 16 Pro }
+{ platform:iOS Simulator, id:63D3F941-BD78-4CEE-8BE0-00ED2C2DE3F3, OS:18.3.1, name:iPhone 16 Pro }

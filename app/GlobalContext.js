@@ -12,6 +12,7 @@ export const GlobalProvider = ({ children }) => {
     const [password, setPassword] = useState("");
     const [lightDarkMode, setLightDarkModeState] = useState("Light");
     const [weeklyGoal, setWeeklyGoalState] = useState("10"); // initial goal of 10km a week
+    const [databaseChanged, setDatabaseChanged] = useState(false);
 
     const setUnits = async (units) => { // these are setters to be accessed from other files
         try { // they effectively set the state variables and also store in aysncStorage ( reacts version of local storage)
@@ -87,7 +88,7 @@ export const GlobalProvider = ({ children }) => {
     }, []);
 
     return (
-        <GlobalContext.Provider value={{ Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username, setUsername, setUsernameState,  password, setPassword, lightDarkMode, setLightDarkMode, weeklyGoal, setWeeklyGoal}}>
+        <GlobalContext.Provider value={{ Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username, setUsername, setUsernameState,  password, setPassword, lightDarkMode, setLightDarkMode, weeklyGoal, setWeeklyGoal, databaseChanged, setDatabaseChanged}}>
             {children}
         </GlobalContext.Provider>
     );

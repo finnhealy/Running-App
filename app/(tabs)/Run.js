@@ -13,7 +13,7 @@ const imgWidth = width * 0.75;
 const imgHeight = imgWidth * (5/6);
 
 const Run = () => {
-    const { Units, setUnits, lightDarkMode, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
+    const { Units, setUnits, lightDarkMode, Mode, setMode, NotificationsEnabled, setNotifications, username, setDatabaseChanged} = useContext(GlobalContext);
     // use state reloads the ui when changed, use ref doesn't.
     const [routeCoordinates, setRouteCoordinates] = useState([]); // keeps
     const [tracking, setTracking] = useState(false); // keeps track of wether user has initiated tracking. used for distance, time, steps and displaying of appropiate buttons
@@ -29,13 +29,12 @@ const Run = () => {
     const lastStepCount= useRef(0);
     const stepCountRef = useRef(0); // Stores latest step count
     const [location, setLocation] = useState(null); // User's location
+    const permissionGranted = useRef(false);
     let backgroundColor = ""
     if(lightDarkMode === "Dark"){
          backgroundColor = "#1f2a36"
-        console.log(backgroundColor);
     }else{
          backgroundColor = "#fff"
-        console.log(backgroundColor);
     }
 
     const formatTime = (totalSeconds) => {
@@ -63,6 +62,11 @@ const Run = () => {
     useEffect(() => {
         (async () => {
             try {
+                permissionGranted.current =  await requestLocationPermission(); // get location permission
+                if (!permissionGranted) {
+                    console.log('Permission to access location was denied');
+                    return;
+                }
                 let location = await Location.getCurrentPositionAsync({});
                 setLocation(location);
             } catch (error) {
@@ -112,10 +116,8 @@ const Run = () => {
         intervalRef.current = setInterval(() => {
             setTime(Math.floor((Date.now() - startTimeRef.current) / 1000)); // intervalRef updates the time every second (the 1000 is every 1 second)
         }, 1000);
-
-        let permissiongranted =  await requestLocationPermission(); // get location permission
         console.log('Started Tracking');
-        if (!permissiongranted) {
+        if (!permissionGranted.current) {
             console.log('Permission to access location was denied');
             return;
         }
@@ -209,7 +211,7 @@ const Run = () => {
 
     function saveRun(){
         if(tracking){
-            Alert.alert("Please stop your run first");
+            Alert.alert("Error", "Please stop your run first");
             return;
         }
         // r usenrame, avg speed, distance, date, time
@@ -226,13 +228,13 @@ const Run = () => {
             .then(r => r.text())
             .then(data =>{
                 console.log(data);
-                if(data === "True"){
-                    Alert.alert("Run saved successfully");
+                if(data === "TrueTrueTrue"){
+                    Alert.alert("Success", "Run saved successfully");
+                    setDatabaseChanged(true);
                 }else{
-                    Alert.alert("Error saving run. Please try again.")
+                    Alert.alert("Error", "Error saving run. Please try again.")
                 }
             });
-
     };
 
 
