@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
         switches :{
           flexDirection : 'row',
           alignItems: 'center',
-            gap : '10'
+            gap : 10
         },
 
         container: {
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
             alignItems: 'center',
             fontSize: 24,
             fontWeight: "bold",
-            gap : '20',
+            gap : 20,
             justifyContent: 'center',
         },
         header: {
