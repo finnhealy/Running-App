@@ -77,7 +77,7 @@ const initiateShare = async (distance, time, date, avgSpeed) => {
     }
 }
 
-const Run = ({distance, avgSpeed, date, time}) => {
+const Run = ({distance, avgSpeed, date, time, runID}) => {
     const {
         Units,
         setUnits,
@@ -103,21 +103,12 @@ const Run = ({distance, avgSpeed, date, time}) => {
             }}>
                 <FontAwesome5 name="share" size={40} color="dodgerblue"/>
             </TouchableOpacity>
-            <Text style={styles.Text}>{distance / 1000}KM Run</Text>
-            <Text style={styles.Text}>{avgSpeed}KM/H - Date : {date} - Time : {formatTime(time)}</Text>
-            <Text>
-                <TouchableOpacity onPress={() => {
-                    initiateShare(distance, time, date, avgSpeed)
-                }}>
-                    <FontAwesome5 name="share" size={40} color="dodgerblue"/>
-                </TouchableOpacity>
+
                 <TouchableOpacity onPress={() => {
                     initiateTrash(runID)
                 }}>
                     <FontAwesome6 name="trash" size={40} color="dodgerblue"/>
                 </TouchableOpacity>
-            </Text>
-
 
         </View>
     );
