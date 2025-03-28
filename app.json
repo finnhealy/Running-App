@@ -13,6 +13,9 @@
       "expo-dev-client"
     ],
     "ios": {
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "We use your location to track your runs on the map."
+      },
       "bundleIdentifier": "com.finnhealy.newApp"
     }
   }
