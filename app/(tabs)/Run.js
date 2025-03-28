@@ -207,13 +207,13 @@ const Run = () => {
         // r usenrame, avg speed, distance, date, time
         let avgSpeed = distanceCovered / time * 3.6; // multiply by 3.6 to go from m/s to km/h
         let date = new Date();
-        date.toISOString().split('T')[0];
+        let dateString = date.toISOString().split('T')[0];
         fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: `username=${encodeURIComponent(username)}&avgSpeed=${encodeURIComponent(avgSpeed)}&date=${encodeURIComponent(date)}&distance=${encodeURIComponent(distanceCovered)}&time=${encodeURIComponent(time)}&action=insertrun`
+            body: `username=${encodeURIComponent(username)}&avgSpeed=${encodeURIComponent(avgSpeed)}&date=${encodeURIComponent(dateString)}&distance=${encodeURIComponent(distanceCovered)}&time=${encodeURIComponent(time)}&action=insertRun`
         })
             .then(r => r.text())
             .then(data =>{
