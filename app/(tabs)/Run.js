@@ -13,7 +13,7 @@ const imgWidth = width * 0.75;
 const imgHeight = imgWidth * (5/6);
 
 const Run = () => {
-    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
+    const { Units, setUnits, lightDarkMode, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
     // use state reloads the ui when changed, use ref doesn't.
     const [routeCoordinates, setRouteCoordinates] = useState([]); // keeps
     const [tracking, setTracking] = useState(false); // keeps track of wether user has initiated tracking. used for distance, time, steps and displaying of appropiate buttons
@@ -29,6 +29,14 @@ const Run = () => {
     const lastStepCount= useRef(0);
     const stepCountRef = useRef(0); // Stores latest step count
     const [location, setLocation] = useState(null); // User's location
+    let backgroundColor = ""
+    if(lightDarkMode === "Dark"){
+         backgroundColor = "#1f2a36"
+        console.log(backgroundColor);
+    }else{
+         backgroundColor = "#fff"
+        console.log(backgroundColor);
+    }
 
     const formatTime = (totalSeconds) => {
         // calculates the minutes hours and seconds so they are correct
@@ -264,8 +272,8 @@ const Run = () => {
 
     return (
 
-        <View style={styles.container}>
-            <SafeAreaView style={styles.safeArea}>
+        <View style={[styles.container, { backgroundColor: backgroundColor }]}>
+            <SafeAreaView style={styles.header}>
                 <View style={styles.header}>
                     <Text style={styles.text}>Fitness App</Text>
                 </View>
@@ -329,14 +337,12 @@ const styles = StyleSheet.create({
 
     container: {
         flex: 1,
-        backgroundColor: '#fff',
         alignItems: 'center',
         fontSize: 24,
         fontWeight: "bold",
     },
     header: {
         flex: 1,
-        backgroundColor: '#fff',
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: 24,
@@ -344,7 +350,6 @@ const styles = StyleSheet.create({
     },
     middle : {
         flex: 4,
-        backgroundColor: '#fff',
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: 24,
