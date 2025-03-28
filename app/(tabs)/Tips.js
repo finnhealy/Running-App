@@ -4,26 +4,26 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 
 
 const DATA = [
-    { id: '1', title: 'loose weight fat shit' },
-    { id: '2', title: 'its good to really water when yeah yeah' },
-    { id: '3', title: 'remember to run' },
+    { id: '1', title: 'Remember to eat your 5 a day' },
+    { id: '2', title: 'Relax your neck and shoulders while running' },
+    { id: '3', title: 'Create and follow a training plan' },
     { id: '4', title: 'oranges are good' },
-    { id: '5', title: 'run 5km now pussy' },
-    { id: '6', title: 'being overweight bad' },
-    { id: '7', title: 'test' },
-    { id: '8', title: 'gimp' },
-    { id: '9', title: 'Naa' },
-    { id: '10', title: 'wit' },
-    { id: '11', title: 'loose ' },
-    { id: '12', title: 'eat your' },
-    { id: '13', title: 'remember ' },
-    { id: '14', title: 'oranges ' },
-    { id: '15', title: 'run 5km ' },
-    { id: '16', title: 'being ' },
-    { id: '17', title: 'test2' },
-    { id: '18', title: 'gimp2' },
-    { id: '19', title: 'Naa2' },
-    { id: '20', title: 'wit2' }
+    { id: '5', title: 'Grapes explode when microwaved' },
+    { id: '6', title: 'Drink around 3 Litres of water a day' },
+    { id: '7', title: 'Running during rain burns more calories ' },
+    { id: '8', title: 'Berries are one of the best superfoods' },
+    { id: '9', title: 'Start with small distances' },
+    { id: '10', title: 'Running up hills help build endurance' },
+    { id: '11', title: 'Eggs are a great way to start your day' },
+    { id: '12', title: 'Do not consume alcohol before running' },
+    { id: '13', title: 'Larger strides will help build speed' },
+    { id: '14', title: 'Join a club' },
+    { id: '15', title: 'Specialised running shoes are a good help' },
+    { id: '16', title: 'Have a goal in mind like run 5K' },
+    { id: '17', title: 'Vary your runs' },
+    { id: '18', title: 'Know your limits' },
+    { id: '19', title: 'Try running while hungry' },
+    { id: '20', title: 'Remember to have resting days' }
 ];
 
 const Item = ({ title }) => (
@@ -62,12 +62,12 @@ const Tips = () => {
     const handleNext = async () => {
         await fadeOut(); // fade out before switching
 
-        if (availableItems.length < 6) {
+        if (availableItems.length < 5) {
             setAvailableItems([...DATA]); // Reset if fewer than 5 items remain
         }
 
         const shuffled = availableItems.sort(() => 0.5 - Math.random());   //https://stackoverflow.com/questions/66753737/generate-a-random-series-from-array
-        const newSelection = shuffled.slice(0, 5);
+        const newSelection = shuffled.slice(0, 4);
         setSelectedItems(newSelection);
         setAvailableItems(prev => prev.filter(item => !newSelection.includes(item))); // Remove shown items f
 
