@@ -78,13 +78,51 @@ const initiateShare = async (distance, time, date, avgSpeed) => {
 }
 
 const Run = ({distance, avgSpeed, date, time}) => {
-    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username} = useContext(GlobalContext);
-    if(Units === "miles"){
+    const {
+        Units,
+        setUnits,
+        Mode,
+        setMode,
+        NotificationsEnabled,
+        setNotifications,
+        username
+    } = useContext(GlobalContext);
+    if (Units === "miles") {
         distance = (distance / 1609).toFixed(2);
         avgSpeed = (avgSpeed * 1000 / 1609).toFixed(2);
-    }else{
+    } else {
         distance = distance / 1000;
     }
+    return (
+        <View style={styles.run}>
+            <FontAwesome5 name="running" size={40} color="dodgerblue"/>
+            <Text style={styles.Text}>{distance}{Units} Run</Text>
+            <Text style={styles.Text}>{avgSpeed}{Units}/H - Date : {date} - Time : {formatTime(time)}</Text>
+            <TouchableOpacity onPress={() => {
+                initiateShare(distance, time, date, avgSpeed)
+            }}>
+                <FontAwesome5 name="share" size={40} color="dodgerblue"/>
+            </TouchableOpacity>
+            <Text style={styles.Text}>{distance / 1000}KM Run</Text>
+            <Text style={styles.Text}>{avgSpeed}KM/H - Date : {date} - Time : {formatTime(time)}</Text>
+            <Text>
+                <TouchableOpacity onPress={() => {
+                    initiateShare(distance, time, date, avgSpeed)
+                }}>
+                    <FontAwesome5 name="share" size={40} color="dodgerblue"/>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => {
+                    initiateTrash(runID)
+                }}>
+                    <FontAwesome6 name="trash" size={40} color="dodgerblue"/>
+                </TouchableOpacity>
+            </Text>
+
+
+        </View>
+    );
+}
+
 const initiateTrash = async (runID) => {
     try{
         await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
@@ -109,30 +147,6 @@ const initiateTrash = async (runID) => {
     }
 }
 
-const Run = ({distance, avgSpeed, date, time, runID}) => {
-    return(
-        <View style={styles.run}>
-            <FontAwesome5 name="running" size={40} color="dodgerblue" />
-            <Text style={styles.Text}>{distance}{Units} Run</Text>
-            <Text style={styles.Text}>{avgSpeed}{Units}/H -  Date : {date} - Time : {formatTime(time)}</Text>
-            <TouchableOpacity onPress= {() => {initiateShare(distance, time, date, avgSpeed)}}>
-            <FontAwesome5 name="share" size={40} color="dodgerblue"/>
-            </TouchableOpacity>
-            <Text style={styles.Text}>{distance/1000}KM Run</Text>
-            <Text style={styles.Text}>{avgSpeed}KM/H -  Date : {date} - Time : {formatTime(time)}</Text>
-            <Text>
-                <TouchableOpacity onPress= {() => {initiateShare(distance, time, date, avgSpeed)}}>
-                    <FontAwesome5 name="share" size={40} color="dodgerblue"/>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => {initiateTrash(runID)}}>
-                    <FontAwesome6 name="trash" size={40} color="dodgerblue"/>
-                </TouchableOpacity>
-            </Text>
-
-
-        </View>
-    );
-}
 
 const formatTime = (totalSeconds) => {
     // calculates the minutes hours and seconds so they are correct
@@ -192,4 +206,4 @@ const styles = StyleSheet.create({
         textAlign: 'center',
 
     },
-})}
+})
