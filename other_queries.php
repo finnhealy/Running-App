@@ -40,6 +40,8 @@ function insertRun($conn, $username, $avgSpeed, $distance, $date, $time){
         echo "False";
     }
     $stmt->close();
+    updateDistance($conn);
+    updateSpeed($conn);
 }
 
 function signup($conn, $username, $password){
@@ -65,6 +67,8 @@ function deleteRun($conn, $runId){
         echo "Error: " . $stmt->error;
     }
     $stmt->close();
+    updateDistance($conn);
+    updateSpeed($conn);
 }
 
 function deleteUser($conn, $username){
@@ -106,7 +110,7 @@ function updateSpeed($conn){
     ) r ON p.username = r.username
     SET p.averageSpeed = r.avg_speed;";
     $result = $conn->query($sql);
-    if ($result->num_rows > 0) {
+    if ($result) {
         echo "True";
     } else {
         echo "False";
@@ -122,7 +126,7 @@ function updateDistance($conn){
     ) r ON p.username = r.username
     SET p.lifetimeDistance = r.dist;";
     $result = $conn->query($sql);
-    if ($result->num_rows > 0) {
+    if ($result) {
         echo "True";
     } else {
         echo "False";
@@ -144,12 +148,6 @@ switch($action){
         break;
     case "insertRun":
         insertRun($conn, $username, $averageSpeed, $distance, $date, $time);
-        break;
-    case "updateDistance":
-        updateDistance($conn);
-        break;
-    case "updateSpeed":
-        updateSpeed($conn);
         break;
     default:
         echo "No query executed.";
