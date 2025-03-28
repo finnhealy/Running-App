@@ -1,7 +1,7 @@
 import {View, Text, SafeAreaView, StyleSheet, FlatList, Item, TouchableOpacity, Share, Alert} from 'react-native'
 import React, {useContext, useEffect, useState} from 'react'
 import {GlobalContext} from "../GlobalContext";
-import { FontAwesome5 } from '@expo/vector-icons';
+import { FontAwesome5, FontAwesome6 } from '@expo/vector-icons';
 import * as Location from "expo-location";
 
 
@@ -77,15 +77,44 @@ const initiateShare = async (distance, time, date, avgSpeed) => {
     }
 }
 
-const Run = ({distance, avgSpeed, date, time}) => {
+const initiateTrash = async (runID) => {
+    try{
+        await fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `runId=${encodeURIComponent(runID)}&action=deleteRun`
+        })
+            .then(r => r.text())
+            .then(data =>{
+                console.log(data);
+                console.log(runID);
+                if(data === "TrueTrueTrue"){
+                    Alert.alert("Run deleted successfully");
+                }else{
+                    Alert.alert("Error deleting run. Please try again.")
+                }
+            });
+    }catch(error){
+        Alert.alert(error);
+    }
+}
+
+const Run = ({distance, avgSpeed, date, time, runID}) => {
     return(
         <View style={styles.run}>
             <FontAwesome5 name="running" size={40} color="dodgerblue" />
             <Text style={styles.Text}>{distance/1000}KM Run</Text>
             <Text style={styles.Text}>{avgSpeed}KM/H -  Date : {date} - Time : {formatTime(time)}</Text>
-            <TouchableOpacity onPress= {() => {initiateShare(distance, time, date, avgSpeed)}}>
-            <FontAwesome5 name="share" size={40} color="dodgerblue"/>
-            </TouchableOpacity>
+            <Text>
+                <TouchableOpacity onPress= {() => {initiateShare(distance, time, date, avgSpeed)}}>
+                    <FontAwesome5 name="share" size={40} color="dodgerblue"/>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => {initiateTrash(runID)}}>
+                    <FontAwesome6 name="trash" size={40} color="dodgerblue"/>
+                </TouchableOpacity>
+            </Text>
 
 
         </View>
@@ -110,6 +139,7 @@ const renderRun = ({ item }) => {
             avgSpeed={item.avgSpeed}
             date={item.date}
             time={item.time}
+            runID={item.runID}
         />
     );
 };

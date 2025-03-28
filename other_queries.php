@@ -62,9 +62,9 @@ function deleteRun($conn, $runId){
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $runId);
     if($stmt->execute()){
-        echo "Run deleted successfully";
+        echo "True";
     } else {
-        echo "Error: " . $stmt->error;
+        echo "False";
     }
     $stmt->close();
     updateDistance($conn);
