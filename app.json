@@ -1,5 +1,30 @@
 {
-  "android": {
-    "package": "com.anonymous.newapp"
+  "expo": {
+    "name": "newApp",
+    "slug": "newApp",
+    "scheme": "newapp",
+    "version": "1.0.0",
+    "sdkVersion": "52.0.0",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "plugins": [
+      "expo-dev-client"
+    ],
+    "ios": {
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "We use your location to track your runs on the map."
+      },
+      "bundleIdentifier": "com.finnhealy.newApp"
+    },
+    "android": {
+      "package": "com.finnhealy.newApp"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a1a240f1-e12d-42f3-b13d-a06ebadebe60"
+      }
+    }
   }
 }
