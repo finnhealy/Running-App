@@ -16,7 +16,7 @@ const Home = () => {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
             body: `username=${encodeURIComponent(username)}`
-        })
+        }) // this function sends a request to the php page to get the runs from the database which are displayed using renderrun and run functions
         const text = await response.text();
         console.log('Raw response:', text);
 
@@ -31,13 +31,13 @@ const Home = () => {
     const fetchData = async () => {
         try {
             console.log("Home: username is ", username);
-            await getRuns();
+            await getRuns(); // this is called when page is first loaded, or the database changed value is set to true
         } catch (error) {
             console.log("Error getting runs:", error);
         }
     };
 
-    useEffect(() => {
+    useEffect(() => { //  useEffect calls this when the user logs in
         if (!username) {
             console.log("Home: waiting for username...");
             return;
@@ -45,7 +45,7 @@ const Home = () => {
         fetchData();
     }, [username]);
 
-    useEffect(() => {
+    useEffect(() => { // this depends on the database changed variable which is set when a run is deleted or inserted, causing the query to update
         console.log("database changed detected re fetching data")
         if (databaseChanged) {
             fetchData();
@@ -100,11 +100,11 @@ const Run = ({distance, avgSpeed, date, time, runID}) => {
                     'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 body: `runId=${encodeURIComponent(runID)}&action=deleteRun`
-            })
+            }) // this is used to delete a run if the user clicks the trash icon
                 .then(r => r.text())
                 .then(data =>{
                     console.log(data);
-                    console.log(runID);
+                    console.log(runID); // TrueTrueTrue is returned as this is effectivley 3 queries, avg speed and distance is auto updated on deletion of run
                     if(data === "TrueTrueTrue"){
                         Alert.alert("Success", "Run deleted successfully");
                     }else{
@@ -120,7 +120,7 @@ const Run = ({distance, avgSpeed, date, time, runID}) => {
     if (Units === "miles") {
         distance = (distance / 1609).toFixed(2);
         avgSpeed = (avgSpeed * 1000 / 1609).toFixed(2);
-    } else {
+    } else { // this changes the units and speed displayed for each run depending on the units the user sets in settings
         distance = distance / 1000;
     }
     return (

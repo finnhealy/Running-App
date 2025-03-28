@@ -230,7 +230,7 @@ const Run = () => {
                 console.log(data);
                 if(data === "TrueTrueTrue"){
                     Alert.alert("Success", "Run saved successfully");
-                    setDatabaseChanged(true);
+                    setDatabaseChanged(true); // set the databsechanged variable so displayed rows are updated in home page
                 }else{
                     Alert.alert("Error", "Error saving run. Please try again.")
                 }
