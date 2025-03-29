@@ -68,8 +68,8 @@ export default () => {
 };
 
 const InnerTabs =  () => {
-    const {lightDarkMode} = useContext(GlobalContext);
-    let tabbackgroundColor = lightDarkMode === "Dark" ? '#2c3e50' : "#ffffff" ;
+    const {lightDarkMode} = useContext(GlobalContext); // needed to put this in a new function to get access to gloabl context properly
+    let tabbackgroundColor = lightDarkMode === "Dark" ? '#2c3e50' : "#ffffff" ; // sets the background color of the tabs
 
     return (
 

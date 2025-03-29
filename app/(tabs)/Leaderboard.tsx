@@ -34,12 +34,10 @@ const LeaderboardScreen = ({ navigation }) => {
     const [progress, setProgress] = useState(0);
     const [data, setData] = useState([]);
     const [loaded, setLoaded] = useState(false);
-    const [weeklyDistance, setWeeklyDistance] = useState(0);
     const {username, weeklyGoal, Units, lightDarkMode} = useContext(GlobalContext);
-    const unitMultiplier = Units === "km" ? 1000 : 1609;
-    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"
+    const unitMultiplier = Units === "km" ? 1000 : 1609; // this is used to change the progress bar depending on units
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"; // color changes based on what mode the user is in
     let textColor = lightDarkMode === "Dark" ? 'dodgerblue' : '#0F0B90';
-    let cardsBackgroundColor = lightDarkMode === "Dark" ? "#2c3e50" : "#f5f5f5";
 
 
 
@@ -53,7 +51,7 @@ const LeaderboardScreen = ({ navigation }) => {
         }) // this function sends a request to the php page to get the runs from the database which are displayed using renderrun and run functions
         const text = await response.text();
 
-        setProgress(Math.min(100, (parseInt(text)) / (parseInt(weeklyGoal) * unitMultiplier) * 100));
+        setProgress(Math.min(100, (parseInt(text)) / (parseInt(weeklyGoal) * unitMultiplier) * 100)); // gets the percentage oof weekly goal the used has completed, max is 100
         console.log("Weekly distance in m: " + (parseInt(text)));
         console.log("weekly goal in m" + (parseInt(weeklyGoal) * unitMultiplier), "weekly goal is " + weeklyGoal + Units);
         console.log("Progress set to " + Math.min(100, (parseInt(text)) / (parseInt(weeklyGoal) * unitMultiplier) * 100));
@@ -62,7 +60,7 @@ const LeaderboardScreen = ({ navigation }) => {
     // load data before opening tables, dont have to wait for load
 
     useEffect(() => {
-        getWeeklyDistance();
+        getWeeklyDistance(); // loads the weekly distance from the dayabase
     }, [weeklyGoal, Units]);
     useEffect(() => {
         getLeaderBoard(setData, setLoaded, 'week');

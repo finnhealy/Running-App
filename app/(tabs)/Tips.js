@@ -33,8 +33,8 @@ const Tips = () => {
     const [availableItems, setAvailableItems] = useState([...DATA]);
     const [selectedItems, setSelectedItems] = useState([]);
     const fadeAnim = useState(new Animated.Value(1))[0]; // animation value starting at full opacity
-    const {lightDarkMode} = useContext(GlobalContext);
-    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"
+    const {lightDarkMode} = useContext(GlobalContext); // loads wether the user is in light or dark mode from the context file
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff" // options for the colors depending on the mode (applied inline as variables cant be used in stylesheets)
     let tipsBackgroundColor = lightDarkMode === "Dark" ? "#2c3e50" : "#f5f5f5";
 
     const Item = ({ title }) => (

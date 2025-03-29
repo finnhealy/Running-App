@@ -47,6 +47,7 @@ const fastestRunner = () => {
                                         <Text style={globalStyles.valuesT}>{item.username}</Text>
                                     </View>
                                     <View style={{ width: '35%' }}>
+                                        {/*Line below handles conversion to the users choice of units*/}
                                         <Text style={globalStyles.valuesT}>{(parseInt(item.averageSpeed) * speedMultiplier).toFixed(2)}{Units}/hr</Text>
                                     </View>
                                 </View>
