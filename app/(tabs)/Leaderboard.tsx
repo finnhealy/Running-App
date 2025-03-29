@@ -1,6 +1,7 @@
 import { View, Text, Animated, StyleSheet, SafeAreaView, Dimensions, TouchableOpacity, Image, ScrollView } from 'react-native';
-import React, { useRef, useEffect, useState } from "react";
+import React, {useRef, useEffect, useState, useContext} from "react";
 import { getLeaderBoard } from '../tables/allTable';
+import {GlobalContext} from "../GlobalContext";
 
 /* Used for scaling image */
 const { width } = Dimensions.get("window");
@@ -30,17 +31,41 @@ const ProgressBar = ({ progress }) => {
 };
 
 const LeaderboardScreen = ({ navigation }) => {
-    const [progress, setProgress] = useState(40);
+    const [progress, setProgress] = useState(0);
     const [data, setData] = useState([]);
     const [loaded, setLoaded] = useState(false);
+    const [weeklyDistance, setWeeklyDistance] = useState(0);
+    const {username, weeklyGoal} = useContext(GlobalContext);
 
+
+    const getWeeklyDistance = async () => {
+        const response = await fetch('https://devweb2024.cis.strath.ac.uk/~kkb22156/GetRuns.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `username=${encodeURIComponent(username)}&action=getweeklydistance`
+        }) // this function sends a request to the php page to get the runs from the database which are displayed using renderrun and run functions
+        const text = await response.text();
+        setProgress(Math.min(100, (parseInt(text) / 1000) / parseInt(weeklyGoal) * 100));
+        console.log((parseInt(text) / 1000));
+        console.log(parseInt(weeklyGoal))
+        console.log(Math.min(100, (parseInt(text) / 1000) / parseInt(weeklyGoal) * 100));
+    }
     // load data before opening tables, dont have to wait for load
+
     useEffect(() => {
-        getLeaderBoard(setData, setLoaded, "week");
-    }, []);
+        getWeeklyDistance();
+    }, [weeklyGoal]);
     useEffect(() => {
-        getLeaderBoard(setData, setLoaded, "allTime");
+        getLeaderBoard(setData, setLoaded, 'week');
     }, []);
+
+    useEffect(() => {
+        getLeaderBoard(setData, setLoaded, 'allTime');
+    }, []);
+
+
 
 
     return (

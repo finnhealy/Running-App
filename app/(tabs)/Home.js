@@ -15,7 +15,7 @@ const Home = () => {
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: `username=${encodeURIComponent(username)}`
+            body: `username=${encodeURIComponent(username)}&action=getRuns`
         }) // this function sends a request to the php page to get the runs from the database which are displayed using renderrun and run functions
         const text = await response.text();
         console.log('Raw response:', text);

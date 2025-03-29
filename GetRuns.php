@@ -26,7 +26,38 @@ function getRuns($conn, $username){
     }
 }
 
+
+
+
+
+
+function getWeeklyDistance($conn, $username){
+    $sql = "SELECT  SUM(run.distance) AS distanceWeek FROM run WHERE run.username = '$username' and YEARWEEK(run.date, 1) = YEARWEEK(CURDATE(), 1);";
+    $result = $conn->query($sql);
+    if($result->num_rows > 0){
+        $row = $result->fetch_assoc();
+        $weeklyDistance = $row["distanceWeek"];
+        if($weeklyDistance == null){
+            $weeklyDistance = 0;
+        }
+        return $weeklyDistance;
+    } else {
+        return '0';
+    }
+}
+
+
 $username = safePost($conn, "username");
-if ($username){
-    getRuns($conn, $username);
+$action = safePost($conn, "action");
+
+switch($action){
+    case "getRuns":
+        echo getRuns($conn, $username);
+        break;
+    case "getweeklydistance":
+        echo getWeeklyDistance($conn, $username);
+        break;
+    default:
+        echo "No query executed.";
+        break;
 }
