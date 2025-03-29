@@ -187,10 +187,10 @@ const Run = () => {
 
     function getDisplayDistance(){ // takes in a distance in m and returns a display, either X Miles or X KM
         if (Units == "miles"){
-            return Math.round(distanceCovered / 1609).toString() + " Miles";
+            return (distanceCovered / 1609).toFixed(2).toString() + " Miles";
         }
         if (Units == "km"){
-            return Math.round(distanceCovered / 1000).toString() + "KM"
+            return (distanceCovered / 1000).toFixed(2).toString() + "KM";
         }
     }
 
@@ -216,6 +216,7 @@ const Run = () => {
         let avgSpeed = distanceCovered / time * 3.6; // multiply by 3.6 to go from m/s to km/h
         let date = new Date();
         let dateString = date.toISOString().split('T')[0];
+        console.log("average speed is" + avgSpeed);
         fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
             method: 'POST',
             headers: {

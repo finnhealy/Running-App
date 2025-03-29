@@ -125,7 +125,7 @@ const Run = ({distance, avgSpeed, date, time, runID}) => {
         distance = (distance / 1609).toFixed(2);
         avgSpeed = (avgSpeed * 1000 / 1609).toFixed(2);
     } else { // this changes the units and speed displayed for each run depending on the units the user sets in settings
-        distance = distance / 1000;
+        distance = (distance / 1000).toFixed(2);
     }
     return (
         <View style={[styles.run, {backgroundColor : runBackgroundColor}]}>
