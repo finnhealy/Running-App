@@ -85,6 +85,7 @@ const Settings = () => {
                 }}
                 placeholderTextColor="#888"
             />
+            <Text>{Units}</Text>
 
             <TouchableOpacity id="Logout" style={styles.logoutButton} onPress={logout}>
                 <Text style={styles.buttonText}>Logout</Text>

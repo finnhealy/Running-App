@@ -35,8 +35,8 @@ const LeaderboardScreen = ({ navigation }) => {
     const [data, setData] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [weeklyDistance, setWeeklyDistance] = useState(0);
-    const {username, weeklyGoal} = useContext(GlobalContext);
-
+    const {username, weeklyGoal, Units} = useContext(GlobalContext);
+    const unitMultiplier = Units == "km" ? 1000 : 1609;
 
     const getWeeklyDistance = async () => {
         const response = await fetch('https://devweb2024.cis.strath.ac.uk/~kkb22156/GetRuns.php', {
@@ -47,16 +47,18 @@ const LeaderboardScreen = ({ navigation }) => {
             body: `username=${encodeURIComponent(username)}&action=getweeklydistance`
         }) // this function sends a request to the php page to get the runs from the database which are displayed using renderrun and run functions
         const text = await response.text();
-        setProgress(Math.min(100, (parseInt(text) / 1000) / parseInt(weeklyGoal) * 100));
-        console.log((parseInt(text) / 1000));
-        console.log(parseInt(weeklyGoal))
-        console.log(Math.min(100, (parseInt(text) / 1000) / parseInt(weeklyGoal) * 100));
+
+        setProgress(Math.min(100, (parseInt(text)) / (parseInt(weeklyGoal) * unitMultiplier) * 100));
+        console.log("Weekly distance in m: " + (parseInt(text)));
+        console.log("weekly goal in m" + (parseInt(weeklyGoal) * unitMultiplier), "weekly goal is " + weeklyGoal + Units);
+        console.log("Progress set to " + Math.min(100, (parseInt(text)) / (parseInt(weeklyGoal) * unitMultiplier) * 100));
+
     }
     // load data before opening tables, dont have to wait for load
 
     useEffect(() => {
         getWeeklyDistance();
-    }, [weeklyGoal]);
+    }, [weeklyGoal, Units]);
     useEffect(() => {
         getLeaderBoard(setData, setLoaded, 'week');
     }, []);
