@@ -107,7 +107,7 @@ const StartPage = () => {
   if(!username){ // username is loaded from globalcontext page which loads from storage, if its "" display login page
     return (
         <SafeAreaView  style={styles.container}>
-          <Animated.View style={{ transform: [{ translateX: shakeAnimation }] }}> {/*Shakes the text input left and right*/}
+          <Animated.View style={{ transform: [{ translateX: shakeAnimation }] }}>
           <TextInput
               style={styles.input}
               placeholder="Username"

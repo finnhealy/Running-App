@@ -5,6 +5,8 @@ import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
 import {GlobalContext} from "../GlobalContext";
 import MapView, {Polyline, Marker} from 'react-native-maps';
+import haversine from 'haversine-distance'
+
 import {router} from "expo-router";
 
 const { width } = Dimensions.get("window");
