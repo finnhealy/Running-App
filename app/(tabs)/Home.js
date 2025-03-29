@@ -6,8 +6,10 @@ import * as Location from "expo-location";
 
 
 const Home = () => {
-    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username, databaseChanged, setDatabaseChanged} = useContext(GlobalContext);
+    const { Units, setUnits, Mode, setMode, NotificationsEnabled, setNotifications, username, databaseChanged, setDatabaseChanged, lightDarkMode} = useContext(GlobalContext);
     const [runs, setRuns] = useState([]);
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"
+
 
     const getRuns = async () => {
         const response = await fetch('https://devweb2024.cis.strath.ac.uk/~kkb22156/GetRuns.php', {
@@ -54,7 +56,7 @@ const Home = () => {
     }, [databaseChanged]);
 
     return (
-        <SafeAreaView style={styles.page}>
+        <SafeAreaView style={[styles.page, { backgroundColor: backgroundColor }]}>
             <Text style={styles.header}>Your Runs</Text>
             <View style={styles.container}>
                 <FlatList
@@ -88,9 +90,11 @@ const Run = ({distance, avgSpeed, date, time, runID}) => {
         Mode,
         setMode,
         NotificationsEnabled,
-        setNotifications,
+        setNotifications,lightDarkMode,
         username, setDatabaseChanged
     } = useContext(GlobalContext);
+    let runBackgroundColor = lightDarkMode === "Dark" ? "#2c3e50" : "#f5f5f5";
+
 
     const initiateTrash = async (runID) => {
         try{
@@ -124,7 +128,7 @@ const Run = ({distance, avgSpeed, date, time, runID}) => {
         distance = distance / 1000;
     }
     return (
-        <View style={styles.run}>
+        <View style={[styles.run, {backgroundColor : runBackgroundColor}]}>
             <FontAwesome5 name="running" size={40} color="dodgerblue"/>
             <Text style={styles.Text}>{distance}{Units} Run</Text>
             <Text style={styles.Text}>{avgSpeed}{Units}/H - Date : {date} - Time : {formatTime(time)}</Text>
@@ -177,7 +181,6 @@ const styles = StyleSheet.create({
         marginHorizontal: 10,
         marginVertical : 10,
         borderRadius : 15,
-        backgroundColor : "#f5f5f5",
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.1,

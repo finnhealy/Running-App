@@ -35,8 +35,13 @@ const LeaderboardScreen = ({ navigation }) => {
     const [data, setData] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [weeklyDistance, setWeeklyDistance] = useState(0);
-    const {username, weeklyGoal, Units} = useContext(GlobalContext);
-    const unitMultiplier = Units == "km" ? 1000 : 1609;
+    const {username, weeklyGoal, Units, lightDarkMode} = useContext(GlobalContext);
+    const unitMultiplier = Units === "km" ? 1000 : 1609;
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"
+    let textColor = lightDarkMode === "Dark" ? 'dodgerblue' : '#0F0B90';
+    let cardsBackgroundColor = lightDarkMode === "Dark" ? "#2c3e50" : "#f5f5f5";
+
+
 
     const getWeeklyDistance = async () => {
         const response = await fetch('https://devweb2024.cis.strath.ac.uk/~kkb22156/GetRuns.php', {
@@ -71,16 +76,16 @@ const LeaderboardScreen = ({ navigation }) => {
 
 
     return (
-        <SafeAreaView style={styles.app}>
-            <Text style={styles.MT}>Stats</Text>
+        <SafeAreaView style={[styles.app, { backgroundColor : backgroundColor }]}>
+            <Text style={[styles.MT, {color : textColor}]}>Stats</Text>
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 32, paddingHorizontal: 7 }} // Fixed
             >
-                <Text style={styles.GT}>Progress Towards Weekly Goal:</Text>
+                <Text style={[styles.GT, {color : textColor}]}>Progress Towards Weekly Goal:</Text>
                 <ProgressBar progress={progress} />
 
-                <Text style={styles.subTitle}>Weekly</Text>
+                <Text style={[styles.subTitle, {color : textColor}]}>Weekly</Text>
 
                 {/* Link to Weekly Distance */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Weekly Distance')}>
@@ -97,7 +102,7 @@ const LeaderboardScreen = ({ navigation }) => {
                     <Image source={require('../assets/images/LongRTW.png')} style={styles.ImagesStyle} />
                 </TouchableOpacity>
 
-                <Text style={styles.subTitle}>All Time</Text>
+                <Text style={[styles.subTitle, {color : textColor}]}>All Time</Text>
 
                 {/* Link to Distance All Time */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('DistanceAllTime')}>
@@ -141,14 +146,13 @@ const styles = StyleSheet.create({
         width: imgWidth,
         height: 120,
         borderColor: '#6E8491',
-        opacity: 1, // Fixed opacity issue
+        opacity: 1,
         borderWidth: 2,
         borderRadius: 10,
         marginTop: 15,
     },
     MT: {
         fontSize: 35,
-        color: '#0F0B90',
         fontWeight: "bold",
         textAlign: "center",
         margin: 10,
@@ -156,13 +160,11 @@ const styles = StyleSheet.create({
     },
     GT: {
         fontSize: 20,
-        color: '#0F0B90',
         fontWeight: "bold",
         textAlign: "center",
     },
     subTitle: {
         fontSize: 25,
-        color: '#0F0B90',
         fontWeight: "bold",
         textAlign: "center",
         textDecorationLine: 'underline',

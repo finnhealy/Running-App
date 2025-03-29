@@ -30,12 +30,8 @@ const Run = () => {
     const stepCountRef = useRef(0); // Stores latest step count
     const [location, setLocation] = useState(null); // User's location
     const permissionGranted = useRef(false);
-    let backgroundColor = ""
-    if(lightDarkMode === "Dark"){
-         backgroundColor = "#1f2a36"
-    }else{
-         backgroundColor = "#fff"
-    }
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"
+
 
     const formatTime = (totalSeconds) => {
         // calculates the minutes hours and seconds so they are correct

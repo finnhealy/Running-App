@@ -1,11 +1,14 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import globalStyles, {getLeaderBoard} from './allTable';
+import {GlobalContext} from "../GlobalContext";
 
 const fastestRunner = () => {
     const [data, setData] = useState([]); // Stores leaderboard data
     const [loaded, setLoaded] = useState(false); // Tracks loading state
     const action = "allTime"
+    const {username, weeklyGoal, Units} = useContext(GlobalContext);
+    const speedMultiplier = Units === "km" ? 1 : 0.621;
 
     useEffect(() => {
         getLeaderBoard(setData, setLoaded, action);
@@ -44,7 +47,7 @@ const fastestRunner = () => {
                                         <Text style={globalStyles.valuesT}>{item.username}</Text>
                                     </View>
                                     <View style={{ width: '35%' }}>
-                                        <Text style={globalStyles.valuesT}>{item.averageSpeed}</Text>
+                                        <Text style={globalStyles.valuesT}>{(parseInt(item.averageSpeed) * speedMultiplier).toFixed(2)}{Units}/hr</Text>
                                     </View>
                                 </View>
                             ))

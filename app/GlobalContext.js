@@ -24,12 +24,12 @@ export const GlobalProvider = ({ children }) => {
     };
 
     const setWeeklyGoal = async (goal) => {
-        console.log("weekly goal has been set to" + username);
+        console.log("weekly goal has been set to" + goal);
         try {
             setWeeklyGoalState(goal);
             await AsyncStorage.setItem('weeklygoal', goal);
         } catch (e) {
-            console.log("Error saving username:", e);
+            console.log("Error saving weekly goal:", e);
         }
     }
 

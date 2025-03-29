@@ -8,6 +8,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const Settings = () => {
     const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername, username, setUsernameState, weeklyGoal, setWeeklyGoal} = useContext(GlobalContext);
     const [WeeklyGoalInput, SetWeeklyGoalInput] = useState(weeklyGoal); // keeps
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"
 
     const logout = async () => {
         console.log('logout');
@@ -28,10 +29,10 @@ const Settings = () => {
 
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: backgroundColor}]}>
 
             <View style={styles.switches}>
-                <Text>KM</Text>
+                <Text style={styles.text}>KM</Text>
                 <ToggleSwitch
                     isOn={Units === "miles"}
                     onColor="blue"
@@ -40,11 +41,11 @@ const Settings = () => {
                     size="large"
                     onToggle={isOn => isOn ?  setUnits("miles") : setUnits("km")}
                 />
-                <Text>Miles</Text>
+                <Text style={styles.text}> Miles</Text>
             </View>
 
             <View style={styles.switches}>
-                <Text>Light Mode</Text>
+                <Text style={styles.text}>Light Mode</Text>
                 <ToggleSwitch
                     isOn={lightDarkMode === "Dark"}
                     onColor="blue"
@@ -53,11 +54,11 @@ const Settings = () => {
                     size="large"
                     onToggle={isOn => isOn ?  setLightDarkMode("Dark") : setLightDarkMode("Light")}
                 />
-                <Text>Dark Mode</Text>
+                <Text style={styles.text}>Dark Mode</Text>
             </View>
 
             <View style={styles.switches}>
-                <Text>Notifications On</Text>
+                <Text style={styles.text}>Notifications On</Text>
                 <ToggleSwitch
                     isOn={NotificationsEnabled === "false"}
                     onColor="blue"
@@ -66,10 +67,10 @@ const Settings = () => {
                     size="large"
                     onToggle={isOn => isOn ?  setNotifications("false") : setNotifications("true")}
                 />
-                <Text>Notifications Off</Text>
+                <Text style={styles.text}>Notifications Off</Text>
             </View>
 
-            <Text>Weekly Goal</Text>
+            <Text style={styles.text}>Weekly Goal</Text>
             <TextInput
                 style={styles.input}
                 placeholder="Weekly Goal"
@@ -85,7 +86,7 @@ const Settings = () => {
                 }}
                 placeholderTextColor="#888"
             />
-            <Text>{Units}</Text>
+            <Text style={styles.text}>{Units}</Text>
 
             <TouchableOpacity id="Logout" style={styles.logoutButton} onPress={logout}>
                 <Text style={styles.buttonText}>Logout</Text>
@@ -109,7 +110,6 @@ const styles = StyleSheet.create({
 
         container: {
             flex: 1,
-            backgroundColor: '#fff',
             alignItems: 'center',
             fontSize: 24,
             fontWeight: "bold",
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
 
         text: {
             color: "dodgerblue",
-            fontSize: 24,
+            fontSize: 14,
             fontWeight: "bold",
             alignItems: 'center',
 

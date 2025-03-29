@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import globalStyles, {getLeaderBoard} from './allTable';
+import {GlobalContext} from "../GlobalContext";
 
 const LongestRunTWTable = () => {
     const [data, setData] = useState([]); // Stores leaderboard data
@@ -10,6 +11,9 @@ const LongestRunTWTable = () => {
     useEffect(() => {
         getLeaderBoard(setData, setLoaded, action);
     }, []);
+
+    const {username, weeklyGoal, Units} = useContext(GlobalContext);
+    const distanceDivider = Units === "km" ? 1000 : 1609;
 
 
     return (
@@ -44,7 +48,7 @@ const LongestRunTWTable = () => {
                                     <Text style={globalStyles.valuesT}>{item.username}</Text>
                                 </View>
                                 <View style={{ width: '35%' }}>
-                                    <Text style={globalStyles.valuesT}>{item.longestRunWeek}</Text>
+                                    <Text style={globalStyles.valuesT}>{(parseInt(item.longestRunWeek) / distanceDivider).toFixed(2)}{Units}</Text>
                                 </View>
                             </View>
                         ))
