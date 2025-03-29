@@ -264,8 +264,8 @@ const Run = () => {
         if (minsPace > 60){
             return " : "
         }
-        return Math.round(minsPace) + " : " + Math.round(secsPace)
-
+        return Math.round(minsPace) + " : " + ( Math.round(secsPace) <= 9 ? '0' : '') + Math.round(secsPace);
+        // the conditional in the middle is to make sure the seconds are displayed with 00 e.g. to avoid 5:9 when it should be 5:09
         //ignoring if pace is slower than 60 mins per km or distance less 10m
         // test
 
