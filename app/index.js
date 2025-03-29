@@ -13,7 +13,7 @@ const StartPage = () => {
   const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
   const { username, setUsername, password, setPassword} = useContext(GlobalContext); // use context just means it is shared across all files
   const [mode, setMode] = useState("Login");
-  let [inputUsername, setInputUsername] = useState("");
+  let [inputUsername, setInputUsername] = useState(""); // temp variables set when the user chanegs the text fields by entering a username and password
   let [inputPassword, setInputPassword] = useState("");
 
   const handleLogin = () => {
@@ -33,7 +33,7 @@ const StartPage = () => {
             setPassword(inputPassword)
             inputUsername = "";
             inputPassword = "";
-            router.replace('/(tabs)/Home'); // sends user to home page, not implemented yet
+            router.replace('/(tabs)/Home'); // sends user to home page
           }else{
             invalidLoginRequest();
           }
@@ -42,7 +42,7 @@ const StartPage = () => {
   };
 
   const invalidLoginRequest = () => {
-    shake();
+    shake(); // shakes the text input if invalid info is entered
   }
 
   const shake = () => {
@@ -107,7 +107,7 @@ const StartPage = () => {
   if(!username){ // username is loaded from globalcontext page which loads from storage, if its "" display login page
     return (
         <SafeAreaView  style={styles.container}>
-          <Animated.View style={{ transform: [{ translateX: shakeAnimation }] }}>
+          <Animated.View style={{ transform: [{ translateX: shakeAnimation }] }}> {/*Shakes the text input left and right*/}
           <TextInput
               style={styles.input}
               placeholder="Username"

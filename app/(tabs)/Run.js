@@ -295,13 +295,13 @@ const Run = () => {
                 </MapView>
 
                 <View style={styles.middle}>
-                    {!tracking && ( // if tracking is true, rest of the statemenet isn't evaluated so button won't display
+                    {!tracking && ( // if tracking is true, rest of the statement isn't evaluated so button won't display
                         <TouchableOpacity id="startbutton" style={styles.startStopButton} onPress={startTracking}>
                             <Text style={styles.buttonText}>Start</Text>
                         </TouchableOpacity>
                     )}
 
-                    {tracking && ( // if tracking is false, rest of the statemenet isn't evaluated so button won't display
+                    {tracking && ( // if tracking is false, rest of the statement isn't evaluated so button won't display
                         <TouchableOpacity id="stopbutton" style={styles.startStopButton} onPress={stopTracking}>
                             <Text style={styles.buttonText}>Stop</Text>
                         </TouchableOpacity>
@@ -384,8 +384,8 @@ const styles = StyleSheet.create({
         height: 45,
         justifyContent: "center",
         alignItems: "center",
-        borderRadius: 15, // Round button if wanted
-        backgroundColor: "#0b5edc", // navy-ish
+        borderRadius: 15,
+        backgroundColor: "#0b5edc",
     },
     mapStyle: {
         width: imgWidth,
