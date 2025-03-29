@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from "@react-navigation/stack";
 
@@ -19,7 +19,7 @@ import fastestRunner from '../tables/avgSpeed';
 import fastestRunnerW from '../tables/avgSpeedW';
 
 
-import { GlobalProvider } from '../GlobalContext';
+import {GlobalContext, GlobalProvider} from '../GlobalContext';
 
 const Stack = createStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -62,8 +62,25 @@ function LeaderboardStack() {
 export default () => {
     return (
         <GlobalProvider>
+            <InnerTabs />
+        </GlobalProvider>
+    );
+};
 
-            <Tabs.Navigator screenOptions={{ headerShown: false }}>
+const InnerTabs =  () => {
+    const {lightDarkMode} = useContext(GlobalContext);
+    let tabbackgroundColor = lightDarkMode === "Dark" ? '#2c3e50' : "#ffffff" ;
+
+    return (
+
+            <Tabs.Navigator screenOptions={{
+                headerShown: false,
+                tabBarActiveTintColor: 'dodgerblue',
+                tabBarStyle: {
+                    backgroundColor: tabbackgroundColor,
+                },
+
+            }}>
                 <Tabs.Screen
                     name="Home"
                     component={HomeScreen}
@@ -91,7 +108,7 @@ export default () => {
                         ),
                     }}
                 />
-                {/* Use LeaderboardStack instead of LeaderboardScreen */}
+
                 <Tabs.Screen
                     name="Leaderboard"
                     component={LeaderboardStack}
@@ -111,7 +128,6 @@ export default () => {
                     }}
                 />
             </Tabs.Navigator>
-        </GlobalProvider>
     );
 }
 
