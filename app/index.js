@@ -1,5 +1,5 @@
 import {Redirect, router} from 'expo-router';
-import React, {useContext, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {TouchableOpacity, Text, StyleSheet, SafeAreaView, TextInput, Animated} from 'react-native';
 import {GlobalContext} from "./GlobalContext";
 
@@ -9,6 +9,7 @@ So only one button is used and limited text, with their function and display cha
  */
 
 const StartPage = () => {
+
   const shakeAnimation = useRef(new Animated.Value(0)).current;  // useRef ensures animation not reset across renders and 0 means theres no horizontal shift at this point
   const [switchText, setSwitchText] = useState("Don't have an account? Sign up");
   const { username, setUsername, password, setPassword} = useContext(GlobalContext); // use context just means it is shared across all files
