@@ -61,7 +61,7 @@ const Run = () => {
         (async () => {
             try {
                 permissionGranted.current =  await requestLocationPermission(); // get location permission
-                if (!permissionGranted) {
+                if (!permissionGranted.current) {
                     console.log('Permission to access location was denied');
                     return;
                 }

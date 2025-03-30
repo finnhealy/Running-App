@@ -49,7 +49,11 @@ export const getLeaderBoard = async (setData, setLoaded, action) => {
 
         const json = await response.json();
         console.log(json);
-        setData(json); // Store data
+        if(Array.isArray(json)){
+            setData(json); // Store data
+        }else{
+            setData([])
+        }
         setLoaded(true); // loaded
     } catch (error) {
         console.error("Error fetching leaderboard:", error);

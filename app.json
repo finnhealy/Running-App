@@ -15,11 +15,23 @@
     ],
     "ios": {
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "We use your location to track your runs on the map."
+        "NSLocationWhenInUseUsageDescription": "We use your location to track your runs on the map.",
+        "NSMotionUsageDescription": "We use motion data to track your steps during runs."
       },
       "bundleIdentifier": "com.finnhealy.newApp"
     },
     "android": {
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "FOREGROUND_SERVICE",
+        "ACTIVITY_RECOGNITION"
+      ],
+        "config": {
+          "googleMaps": {
+            "apiKey": "AIzaSyA0pMZd2t9N3pH8uRev-v7RzsFjoUMYulM"
+          }
+        },
       "package": "com.finnhealy.newApp"
     },
     "extra": {

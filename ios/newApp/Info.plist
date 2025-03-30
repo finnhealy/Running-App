@@ -58,7 +58,7 @@
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>We use your location to track your runs on the map.</string>
     <key>NSMotionUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to access your device motion</string>
+    <string>We use motion data to track your steps during runs.</string>
     <key>UILaunchStoryboardName</key>
     <string>SplashScreen</string>
     <key>UIRequiredDeviceCapabilities</key>

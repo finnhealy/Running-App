@@ -78,7 +78,7 @@ const LeaderboardScreen = ({ navigation }) => {
             <Text style={[styles.MT, {color : textColor}]}>Stats</Text>
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 32, paddingHorizontal: 7 }} // Fixed
+                contentContainerStyle={{ paddingBottom: 32, paddingHorizontal: 7 }}
             >
                 <Text style={[styles.GT, {color : textColor}]}>Progress Towards Weekly Goal:</Text>
                 <ProgressBar progress={progress} />
