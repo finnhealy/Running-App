@@ -147,7 +147,7 @@ switch($action){
         deleteUser($conn, $username);
         break;
     case "insertRun":
-        insertRun($conn, $username, $averageSpeed, $distance, $date, $time);
+        insertRun($conn, $username, $avgSpeed, $distance, $date, $time);
         break;
     default:
         echo "No query executed.";

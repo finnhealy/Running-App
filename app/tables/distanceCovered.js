@@ -1,11 +1,14 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import globalStyles, {getLeaderBoard} from './allTable';
+import {GlobalContext} from "../GlobalContext";
 
 const distanceCoveredTable = () => {
     const [data, setData] = useState([]); // Stores leaderboard data
     const [loaded, setLoaded] = useState(false); // Tracks loading state
     const action = "allTime"
+    const {username, weeklyGoal, Units} = useContext(GlobalContext);
+    const distanceDivider = Units === "km" ? 1000 : 1609;
 
 
 
@@ -47,7 +50,8 @@ const distanceCoveredTable = () => {
                                         <Text style={globalStyles.valuesT}>{item.username}</Text>
                                     </View>
                                     <View style={{ width: '35%' }}>
-                                        <Text style={globalStyles.valuesT}>{item.lifetimeDistance}</Text>
+                                        {/*Line below handles conversion to the users choice of units*/}
+                                        <Text style={globalStyles.valuesT}>{(parseInt(item.lifetimeDistance) / distanceDivider).toFixed(2)}{Units}</Text>
                                     </View>
                                 </View>
                             ))

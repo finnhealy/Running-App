@@ -5,6 +5,8 @@ import * as Location from 'expo-location';
 import { Pedometer } from 'expo-sensors';
 import {GlobalContext} from "../GlobalContext";
 import MapView, {Polyline, Marker} from 'react-native-maps';
+import haversine from 'haversine-distance'
+
 import {router} from "expo-router";
 
 const { width } = Dimensions.get("window");
@@ -30,12 +32,8 @@ const Run = () => {
     const stepCountRef = useRef(0); // Stores latest step count
     const [location, setLocation] = useState(null); // User's location
     const permissionGranted = useRef(false);
-    let backgroundColor = ""
-    if(lightDarkMode === "Dark"){
-         backgroundColor = "#1f2a36"
-    }else{
-         backgroundColor = "#fff"
-    }
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"
+
 
     const formatTime = (totalSeconds) => {
         // calculates the minutes hours and seconds so they are correct
@@ -189,10 +187,10 @@ const Run = () => {
 
     function getDisplayDistance(){ // takes in a distance in m and returns a display, either X Miles or X KM
         if (Units == "miles"){
-            return Math.round(distanceCovered / 1609).toString() + " Miles";
+            return (distanceCovered / 1609).toFixed(2).toString() + " Miles";
         }
         if (Units == "km"){
-            return Math.round(distanceCovered / 1000).toString() + "KM"
+            return (distanceCovered / 1000).toFixed(2).toString() + "KM";
         }
     }
 
@@ -218,6 +216,7 @@ const Run = () => {
         let avgSpeed = distanceCovered / time * 3.6; // multiply by 3.6 to go from m/s to km/h
         let date = new Date();
         let dateString = date.toISOString().split('T')[0];
+        console.log("average speed is" + avgSpeed);
         fetch('https://devweb2024.cis.strath.ac.uk/~rnb22142/other_queries.php', {
             method: 'POST',
             headers: {
@@ -230,7 +229,7 @@ const Run = () => {
                 console.log(data);
                 if(data === "TrueTrueTrue"){
                     Alert.alert("Success", "Run saved successfully");
-                    setDatabaseChanged(true);
+                    setDatabaseChanged(true); // set the databsechanged variable so displayed rows are updated in home page
                 }else{
                     Alert.alert("Error", "Error saving run. Please try again.")
                 }
@@ -265,8 +264,8 @@ const Run = () => {
         if (minsPace > 60){
             return " : "
         }
-        return Math.round(minsPace) + " : " + Math.round(secsPace)
-
+        return Math.round(minsPace) + " : " + ( Math.round(secsPace) <= 9 ? '0' : '') + Math.round(secsPace);
+        // the conditional in the middle is to make sure the seconds are displayed with 00 e.g. to avoid 5:9 when it should be 5:09
         //ignoring if pace is slower than 60 mins per km or distance less 10m
         // test
 
@@ -299,13 +298,13 @@ const Run = () => {
                 </MapView>
 
                 <View style={styles.middle}>
-                    {!tracking && ( // if tracking is true, rest of the statemenet isn't evaluated so button won't display
+                    {!tracking && ( // if tracking is true, rest of the statement isn't evaluated so button won't display
                         <TouchableOpacity id="startbutton" style={styles.startStopButton} onPress={startTracking}>
                             <Text style={styles.buttonText}>Start</Text>
                         </TouchableOpacity>
                     )}
 
-                    {tracking && ( // if tracking is false, rest of the statemenet isn't evaluated so button won't display
+                    {tracking && ( // if tracking is false, rest of the statement isn't evaluated so button won't display
                         <TouchableOpacity id="stopbutton" style={styles.startStopButton} onPress={stopTracking}>
                             <Text style={styles.buttonText}>Stop</Text>
                         </TouchableOpacity>
@@ -388,8 +387,8 @@ const styles = StyleSheet.create({
         height: 45,
         justifyContent: "center",
         alignItems: "center",
-        borderRadius: 15, // Round button if wanted
-        backgroundColor: "#0b5edc", // navy-ish
+        borderRadius: 15,
+        backgroundColor: "#0b5edc",
     },
     mapStyle: {
         width: imgWidth,

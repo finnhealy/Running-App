@@ -1,6 +1,7 @@
 import { View, Text, Animated, StyleSheet, SafeAreaView, Dimensions, TouchableOpacity, Image, ScrollView } from 'react-native';
-import React, { useRef, useEffect, useState } from "react";
+import React, {useRef, useEffect, useState, useContext} from "react";
 import { getLeaderBoard } from '../tables/allTable';
+import {GlobalContext} from "../GlobalContext";
 
 /* Used for scaling image */
 const { width } = Dimensions.get("window");
@@ -30,30 +31,59 @@ const ProgressBar = ({ progress }) => {
 };
 
 const LeaderboardScreen = ({ navigation }) => {
-    const [progress, setProgress] = useState(40);
+    const [progress, setProgress] = useState(0);
     const [data, setData] = useState([]);
     const [loaded, setLoaded] = useState(false);
+    const {username, weeklyGoal, Units, lightDarkMode} = useContext(GlobalContext);
+    const unitMultiplier = Units === "km" ? 1000 : 1609; // this is used to change the progress bar depending on units
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"; // color changes based on what mode the user is in
+    let textColor = lightDarkMode === "Dark" ? 'dodgerblue' : '#0F0B90';
 
+
+
+    const getWeeklyDistance = async () => {
+        const response = await fetch('https://devweb2024.cis.strath.ac.uk/~kkb22156/GetRuns.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `username=${encodeURIComponent(username)}&action=getweeklydistance`
+        }) // this function sends a request to the php page to get the runs from the database which are displayed using renderrun and run functions
+        const text = await response.text();
+
+        setProgress(Math.min(100, (parseInt(text)) / (parseInt(weeklyGoal) * unitMultiplier) * 100)); // gets the percentage oof weekly goal the used has completed, max is 100
+        console.log("Weekly distance in m: " + (parseInt(text)));
+        console.log("weekly goal in m" + (parseInt(weeklyGoal) * unitMultiplier), "weekly goal is " + weeklyGoal + Units);
+        console.log("Progress set to " + Math.min(100, (parseInt(text)) / (parseInt(weeklyGoal) * unitMultiplier) * 100));
+
+    }
     // load data before opening tables, dont have to wait for load
+
     useEffect(() => {
-        getLeaderBoard(setData, setLoaded, "week");
-    }, []);
+        getWeeklyDistance(); // loads the weekly distance from the dayabase
+    }, [weeklyGoal, Units]);
     useEffect(() => {
-        getLeaderBoard(setData, setLoaded, "allTime");
+        getLeaderBoard(setData, setLoaded, 'week');
     }, []);
+
+    useEffect(() => {
+        getLeaderBoard(setData, setLoaded, 'allTime');
+    }, []);
+
+
 
 
     return (
-        <SafeAreaView style={styles.app}>
-            <Text style={styles.MT}>Stats</Text>
+        <SafeAreaView style={[styles.app, { backgroundColor : backgroundColor }]}>
+            <Text style={[styles.MT, {color : textColor}]}>Stats</Text>
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 32, paddingHorizontal: 7 }} // Fixed
             >
-                <Text style={styles.GT}>Progress Towards Weekly Goal:</Text>
+                <Text style={[styles.GT, {color : textColor}]}>Progress Towards Weekly Goal:</Text>
                 <ProgressBar progress={progress} />
 
-                <Text style={styles.subTitle}>Weekly</Text>
+                <Text style={[styles.subTitle, {color : textColor}]}>Weekly</Text>
 
                 {/* Link to Weekly Distance */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('Weekly Distance')}>
@@ -70,7 +100,7 @@ const LeaderboardScreen = ({ navigation }) => {
                     <Image source={require('../assets/images/LongRTW.png')} style={styles.ImagesStyle} />
                 </TouchableOpacity>
 
-                <Text style={styles.subTitle}>All Time</Text>
+                <Text style={[styles.subTitle, {color : textColor}]}>All Time</Text>
 
                 {/* Link to Distance All Time */}
                 <TouchableOpacity activeOpacity={0.5} onPress={() => navigation.navigate('DistanceAllTime')}>
@@ -114,14 +144,13 @@ const styles = StyleSheet.create({
         width: imgWidth,
         height: 120,
         borderColor: '#6E8491',
-        opacity: 1, // Fixed opacity issue
+        opacity: 1,
         borderWidth: 2,
         borderRadius: 10,
         marginTop: 15,
     },
     MT: {
         fontSize: 35,
-        color: '#0F0B90',
         fontWeight: "bold",
         textAlign: "center",
         margin: 10,
@@ -129,13 +158,11 @@ const styles = StyleSheet.create({
     },
     GT: {
         fontSize: 20,
-        color: '#0F0B90',
         fontWeight: "bold",
         textAlign: "center",
     },
     subTitle: {
         fontSize: 25,
-        color: '#0F0B90',
         fontWeight: "bold",
         textAlign: "center",
         textDecorationLine: 'underline',

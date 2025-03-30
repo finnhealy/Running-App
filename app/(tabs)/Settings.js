@@ -8,30 +8,29 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const Settings = () => {
     const { Units, setUnits, lightDarkMode, setLightDarkMode, NotificationsEnabled, setNotifications, setUsername, username, setUsernameState, weeklyGoal, setWeeklyGoal} = useContext(GlobalContext);
     const [WeeklyGoalInput, SetWeeklyGoalInput] = useState(weeklyGoal); // keeps
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"
 
     const logout = async () => {
         console.log('logout');
         await AsyncStorage.removeItem("username");
         await setUsername(); // if logout button is pressed set async stored username to ""  (this is just the cached username, database will be used to store usernames)
         console.log(username);
-        const allKeys = await AsyncStorage.getAllKeys();
-        console.log("All keys after clearing:", allKeys);
-        DevSettings.reload();
+        DevSettings.reload(); // fixed an issue where the username wasnt resetting properly upon logout ( at least not by the time the home page was redirected to)
     };
 
     const StringToNumber = (string) => {
         if(parseInt(string) <= 0 || isNaN(parseInt(string)) || parseInt(string) > 500) return false;
-        return parseInt(string);
+        return parseInt(string); // weekly goal to make sure its a number and is between 0 and 500
     }
 
 
 
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: backgroundColor}]}>
 
             <View style={styles.switches}>
-                <Text>KM</Text>
+                <Text style={styles.text}>KM</Text>
                 <ToggleSwitch
                     isOn={Units === "miles"}
                     onColor="blue"
@@ -40,11 +39,12 @@ const Settings = () => {
                     size="large"
                     onToggle={isOn => isOn ?  setUnits("miles") : setUnits("km")}
                 />
-                <Text>Miles</Text>
+                {/*Basic toggle switch which sets the units depending on wether it is on or off already*/}
+                <Text style={styles.text}> Miles</Text>
             </View>
 
             <View style={styles.switches}>
-                <Text>Light Mode</Text>
+                <Text style={styles.text}>Light Mode</Text>
                 <ToggleSwitch
                     isOn={lightDarkMode === "Dark"}
                     onColor="blue"
@@ -53,11 +53,12 @@ const Settings = () => {
                     size="large"
                     onToggle={isOn => isOn ?  setLightDarkMode("Dark") : setLightDarkMode("Light")}
                 />
-                <Text>Dark Mode</Text>
+                {/*Basic toggle switch which sets light or dark mode depending on wether it is on or off already*/}
+                <Text style={styles.text}>Dark Mode</Text>
             </View>
 
             <View style={styles.switches}>
-                <Text>Notifications On</Text>
+                <Text style={styles.text}>Notifications On</Text>
                 <ToggleSwitch
                     isOn={NotificationsEnabled === "false"}
                     onColor="blue"
@@ -66,10 +67,13 @@ const Settings = () => {
                     size="large"
                     onToggle={isOn => isOn ?  setNotifications("false") : setNotifications("true")}
                 />
-                <Text>Notifications Off</Text>
+                {/*Basic toggle switch which sets the notifications depending on wether it is on or off already*/}
+
+                <Text style={styles.text}>Notifications Off</Text>
             </View>
 
-            <Text>Weekly Goal</Text>
+            <Text style={styles.text}>Weekly Goal</Text>
+            {/*Basic text input which sets the weekly goal, 'onEndEditing' is used to only update when the user has made their changes*/}
             <TextInput
                 style={styles.input}
                 placeholder="Weekly Goal"
@@ -85,6 +89,7 @@ const Settings = () => {
                 }}
                 placeholderTextColor="#888"
             />
+            <Text style={styles.text}>{Units}</Text>
 
             <TouchableOpacity id="Logout" style={styles.logoutButton} onPress={logout}>
                 <Text style={styles.buttonText}>Logout</Text>
@@ -108,7 +113,6 @@ const styles = StyleSheet.create({
 
         container: {
             flex: 1,
-            backgroundColor: '#fff',
             alignItems: 'center',
             fontSize: 24,
             fontWeight: "bold",
@@ -143,7 +147,7 @@ const styles = StyleSheet.create({
 
         text: {
             color: "dodgerblue",
-            fontSize: 24,
+            fontSize: 14,
             fontWeight: "bold",
             alignItems: 'center',
 
@@ -159,8 +163,8 @@ const styles = StyleSheet.create({
             height: 45,
             justifyContent: "center",
             alignItems: "center",
-            borderRadius: 15, // Round button if wanted
-            backgroundColor: "#0b5edc", // navy-ish
+            borderRadius: 15,
+            backgroundColor: "#0b5edc",
         },
     input: {
         height:50,

@@ -1,6 +1,7 @@
-import React, {useEffect, useState } from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import { StyleSheet, Text, View, Button, StatusBar, TextInput, FlatList, Animated, Easing } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
+import {GlobalContext} from "../GlobalContext";
 
 
 const DATA = [
@@ -26,16 +27,22 @@ const DATA = [
     { id: '20', title: 'Remember to have resting days' }
 ];
 
-const Item = ({ title }) => (
-    <View style={styles.item}>
-        <Text style={styles.title}>{title}</Text>
-    </View>
-);
+
 
 const Tips = () => {
     const [availableItems, setAvailableItems] = useState([...DATA]);
     const [selectedItems, setSelectedItems] = useState([]);
     const fadeAnim = useState(new Animated.Value(1))[0]; // animation value starting at full opacity
+    const {lightDarkMode} = useContext(GlobalContext); // loads wether the user is in light or dark mode from the context file
+    let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff" // options for the colors depending on the mode (applied inline as variables cant be used in stylesheets)
+    let tipsBackgroundColor = lightDarkMode === "Dark" ? "#2c3e50" : "#f5f5f5";
+
+    const Item = ({ title }) => (
+
+        <View style={[styles.item, {backgroundColor : tipsBackgroundColor }]}>
+            <Text style={styles.title}>{title}</Text>
+        </View>
+    );
 
 
     const fadeOut = () => {
@@ -84,13 +91,13 @@ const Tips = () => {
     }, []);
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor : backgroundColor}]}>
             <View style={styles.header}>
                 <Text style={styles.text}>Fitness App Tips</Text>
             </View>
 
             <View style={styles.middle}>
-                <Animated.View style={{ opacity: fadeAnim, width: '100%' }}>
+                <Animated.View style={{ opacity: fadeAnim, width: '100%'}}>
                     <FlatList  //https://reactnative.dev/docs/flatlist?
                         data={selectedItems}
                         renderItem={({ item }) => <Item title={item.title} />}
@@ -105,14 +112,12 @@ const Tips = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
         alignItems: 'center',
         fontSize: 24,
         fontWeight: "bold",
     },
     header: {
         flex: 1,
-        backgroundColor: '#fff',
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: 24,
