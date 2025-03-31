@@ -75,7 +75,7 @@ export default Home;
 const initiateShare = async (distance, time, date, avgSpeed) => {
     try{
         const result = await Share.share({
-            message : `Check out my run! I ran ${distance/10000}KM in a time of ${formatTime(time)} on ${date} giving me an average speed of ${avgSpeed}KM/H`,
+            message : `Check out my run! I ran ${distance}KM in a time of ${formatTime(time)} on ${date} giving me an average speed of ${avgSpeed}KM/H`,
             title : 'My run summary'
         })
     }catch(error){
@@ -126,6 +126,7 @@ const Run = ({distance, avgSpeed, date, time, runID}) => {
         avgSpeed = (avgSpeed * 1000 / 1609).toFixed(2);
     } else { // this changes the units and speed displayed for each run depending on the units the user sets in settings
         distance = (distance / 1000).toFixed(2);
+        avgSpeed = avgSpeed.toFixed(2);
     }
     return (
         <View style={[styles.run, {backgroundColor : runBackgroundColor}]}>
