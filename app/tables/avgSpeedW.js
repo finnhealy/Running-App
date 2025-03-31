@@ -9,14 +9,8 @@ const FastestRunnerW = () => {
     const [data, setData] = useState([]); // Stores leaderboard data
     const [loaded, setLoaded] = useState(false); // Tracks loading state
     const action = "week"
-    const {username, weeklyGoal, Units} = useContext(GlobalContext);
+    const {username, weeklyGoal, Units, weeklyData, weeklyLoaded} = useContext(GlobalContext);
     const speedMultiplier = Units === "km" ? 1 : 0.621;
-
-
-
-    useEffect(() => {
-        getLeaderBoard(setData, setLoaded, action);
-    }, []);
 
 
 
@@ -38,10 +32,10 @@ const FastestRunnerW = () => {
                 </View>
 
                 {/* Table Body */}
-                {!loaded ? (
+                {!weeklyLoaded ? (
                     <Text>Loading...</Text>
                 ) : (
-                    [...data]
+                    [...weeklyData]
                         .sort((a, b) => b.avgSpeedWeek - a.avgSpeedWeek)
                         .map((item, index) => (
                             <View key={index} style={globalStyles.tableData}>

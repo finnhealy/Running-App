@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "newApp",
-    "slug": "newApp",
+    "name": "StrathStrides",
+    "slug": "StrathStrides",
     "scheme": "newapp",
     "version": "1.0.0",
     "icon": "./app/assets/icon.png",
