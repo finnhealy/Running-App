@@ -4,17 +4,11 @@ import globalStyles, {getLeaderBoard} from './allTable';
 import {GlobalContext} from "../GlobalContext";
 
 const distanceCoveredTable = () => {
-    const [data, setData] = useState([]); // Stores leaderboard data
-    const [loaded, setLoaded] = useState(false); // Tracks loading state
-    const action = "allTime"
-    const {username, weeklyGoal, Units} = useContext(GlobalContext);
+
+    const {username, weeklyGoal, Units, lifetimeData, lifetimeLoaded} = useContext(GlobalContext);
     const distanceDivider = Units === "km" ? 1000 : 1609;
 
 
-
-    useEffect(() => {
-        getLeaderBoard(setData, setLoaded, action);
-    }, []);
 
 
     return (
@@ -35,11 +29,11 @@ const distanceCoveredTable = () => {
                 </View>
 
                 {/* Table Body */}
-                {!loaded ? (
+                {!lifetimeLoaded ? (
                     <Text>Loading...</Text>
                 ) : (
-                    Array.isArray(data) ? (
-                        data
+                    Array.isArray(lifetimeData) ? (
+                        lifetimeData
                             .sort((a, b) => b.lifetimeDistance - a.lifetimeDistance)
                             .map((item, index) => (
                                 <View key={index} style={globalStyles.tableData}>

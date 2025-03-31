@@ -4,15 +4,8 @@ import globalStyles, {getLeaderBoard} from './allTable';
 import {GlobalContext} from "../GlobalContext";
 
 const LongestRunTWTable = () => {
-    const [data, setData] = useState([]); // Stores leaderboard data
-    const [loaded, setLoaded] = useState(false); // Tracks loading state
-    const action = "week"
 
-    useEffect(() => {
-        getLeaderBoard(setData, setLoaded, action);
-    }, []);
-
-    const {username, weeklyGoal, Units} = useContext(GlobalContext);
+    const {username, weeklyGoal, Units, weeklyData, weeklyLoaded} = useContext(GlobalContext);
     const distanceDivider = Units === "km" ? 1000 : 1609;
 
 
@@ -34,10 +27,10 @@ const LongestRunTWTable = () => {
                 </View>
 
                 {/* Table Body */}
-                {!loaded ? (
+                {!weeklyLoaded ? (
                     <Text>Loading...</Text>
                 ) : (
-                    [...data]
+                    [...weeklyData]
                         .sort((a, b) => b.longestRunWeek - a.longestRunWeek)
                         .map((item, index) => (
                             <View key={index} style={globalStyles.tableData}>

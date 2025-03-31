@@ -32,9 +32,7 @@ const ProgressBar = ({ progress }) => {
 
 const LeaderboardScreen = ({ navigation }) => {
     const [progress, setProgress] = useState(0);
-    const [data, setData] = useState([]);
-    const [loaded, setLoaded] = useState(false);
-    const {username, weeklyGoal, Units, lightDarkMode} = useContext(GlobalContext);
+    const {username, weeklyGoal, Units, lightDarkMode, databaseChanged, setWeeklyData, setLifetimeData, setWeeklyLoaded, setLifetimeLoaded} = useContext(GlobalContext);
     const unitMultiplier = Units === "km" ? 1000 : 1609; // this is used to change the progress bar depending on units
     let backgroundColor = lightDarkMode === "Dark" ? "#1f2a36" : "#fff"; // color changes based on what mode the user is in
     let textColor = lightDarkMode === "Dark" ? 'dodgerblue' : '#0F0B90';
@@ -61,13 +59,13 @@ const LeaderboardScreen = ({ navigation }) => {
 
     useEffect(() => {
         getWeeklyDistance(); // loads the weekly distance from the dayabase
-    }, [weeklyGoal, Units]);
+    }, [weeklyGoal, Units, databaseChanged]);
     useEffect(() => {
-        getLeaderBoard(setData, setLoaded, 'week');
+        getLeaderBoard(setWeeklyData, setWeeklyLoaded, 'week');
     }, []);
 
     useEffect(() => {
-        getLeaderBoard(setData, setLoaded, 'allTime');
+        getLeaderBoard(setLifetimeData, setLifetimeLoaded, 'allTime');
     }, []);
 
 

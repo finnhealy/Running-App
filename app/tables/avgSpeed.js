@@ -4,15 +4,9 @@ import globalStyles, {getLeaderBoard} from './allTable';
 import {GlobalContext} from "../GlobalContext";
 
 const fastestRunner = () => {
-    const [data, setData] = useState([]); // Stores leaderboard data
-    const [loaded, setLoaded] = useState(false); // Tracks loading state
-    const action = "allTime"
-    const {username, weeklyGoal, Units} = useContext(GlobalContext);
-    const speedMultiplier = Units === "km" ? 1 : 0.621;
 
-    useEffect(() => {
-        getLeaderBoard(setData, setLoaded, action);
-    }, []);
+    const {username, weeklyGoal, Units, lifetimeData, lifetimeLoaded} = useContext(GlobalContext);
+    const speedMultiplier = Units === "km" ? 1 : 0.621;
 
     return (
         <View style={globalStyles.wrapper}>
@@ -32,11 +26,11 @@ const fastestRunner = () => {
                 </View>
 
                 {/* Table Body */}
-                {!loaded ? (
+                {!lifetimeLoaded ? (
                     <Text>Loading...</Text>
                 ) : (
-                    Array.isArray(data) ? (
-                        data
+                    Array.isArray(lifetimeData) ? (
+                        lifetimeData
                             .sort((a, b) => b.averageSpeed - a.averageSpeed)
                             .map((item, index) => (
                                 <View key={index} style={globalStyles.tableData}>
